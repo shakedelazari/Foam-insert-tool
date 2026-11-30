@@ -54,6 +54,7 @@ function geo(m){const n=m.count,q=new Uint16Array(buf,m.pos,n*3),s=new Int8Array
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(nn,3));return g;}
 const caseMat=new THREE.MeshStandardMaterial({color:0x2c2b2d,roughness:.62,metalness:.05,side:THREE.DoubleSide});
 const baseM=new THREE.Mesh(geo(info.base),caseMat);sc.add(baseM);
+const zipM=info.zip?new THREE.Mesh(geo(info.zip),caseMat):null;if(zipM)sc.add(zipM);   // zipper pullers: only shown when the case is closed
 const lidPivot=new THREE.Group();lidPivot.position.set(0,CASE.hinge.y,CASE.hinge.z);sc.add(lidPivot);
 const lidM=new THREE.Mesh(geo(info.lid),caseMat);lidM.position.set(0,-CASE.hinge.y,-CASE.hinge.z);lidPivot.add(lidM);
 
@@ -101,8 +102,8 @@ const up=e=>{pts.delete(e.pointerId);pinch0=0;};el.addEventListener('pointerup',
 el.addEventListener('wheel',e=>{e.preventDefault();dist=Math.max(350,Math.min(3500,dist*(1+Math.sign(e.deltaY)*.1)));camUp();},{passive:false});
 
 // ---- lid ----
-let lid=110,lidGoal=110;const angI=document.getElementById('ang'),angT=document.getElementById('angT');
-function setLid(a){lid=a;lidPivot.rotation.x=-a*Math.PI/180;angI.value=Math.round(a);angT.textContent=Math.round(a)+'°';}
+let showCase=true,lid=110,lidGoal=110;const angI=document.getElementById('ang'),angT=document.getElementById('angT');
+function setLid(a){lid=a;if(zipM)zipM.visible=showCase&&a<1;lidPivot.rotation.x=-a*Math.PI/180;angI.value=Math.round(a);angT.textContent=Math.round(a)+'°';}
 function goLid(a){lidGoal=a;}
 const btn={bClose:0,bOpen:110,bFlat:180};
 function mark(id){['bClose','bOpen','bFlat','bTop'].forEach(k=>document.getElementById(k).classList.toggle('on',k===id));}
@@ -111,7 +112,7 @@ angI.oninput=()=>{lidGoal=+angI.value;setLid(lidGoal);mark(null);};
 document.getElementById('bTop').onclick=()=>{goLid(180);mark('bTop');{const narrow=innerWidth<innerHeight;anim={az:0,elv:1.5,dist:narrow?2300:1600,t:new THREE.Vector3(0,-40,narrow?-30:-60)};}};
 document.getElementById('cFoam').onchange=e=>{baseFoam.visible=lidFoamG.visible=e.target.checked;};
 document.getElementById('cParts').onchange=e=>{sampleParts.forEach(o=>o.visible=e.target.checked);};
-document.getElementById('cCase').onchange=e=>{baseM.visible=lidM.visible=e.target.checked;};
+document.getElementById('cCase').onchange=e=>{showCase=e.target.checked;baseM.visible=lidM.visible=showCase;setLid(lid);};
 setLid(lid);
 document.getElementById('load').remove();
 (function loop(){requestAnimationFrame(loop);
