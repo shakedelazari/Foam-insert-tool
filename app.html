@@ -197,6 +197,7 @@ html[data-theme=dark] .cf{color:#F5C518}html[data-theme=dark] #sSize input.rv{ba
 .svt{flex:1;min-width:0}.svt b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.svt span{font-size:12px;color:var(--muted)}
 .svc .nb{flex:none}
 .szLift{display:none!important}
+body.lvloff #lvl,body.lvloff #lvlTxt{display:none!important}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
 </head>
@@ -265,7 +266,7 @@ html[data-theme=dark] .cf{color:#F5C518}html[data-theme=dark] #sSize input.rv{ba
   <div id="lvlTxt"></div>
   <div id="camMsg"></div>
   <div class="nav camTop"><button class="nb" data-nav="back">‹ Back</button><button class="nb" data-nav="fwd">Forward ›</button></div>
-  <div class="camChips"><button class="camChip" id="voiceChip" style="display:none">🎤 Off</button><button class="camChip" id="zoomChip">1.5×</button><button class="camChip" id="flashChip" style="display:none">Flash: On</button></div>
+  <div class="camChips"><button class="camChip" id="voiceChip" style="display:none">🎤 Off</button><button class="camChip" id="lvlChip" aria-label="Turn the level on or off">Level: On</button><button class="camChip" id="zoomChip">1.5×</button><button class="camChip" id="flashChip" style="display:none">Flash: On</button></div>
   <div class="camBot">
     <div id="camSheet"></div>
     <div class="shutRow">
@@ -617,7 +618,7 @@ return {open,seen,isOpen:()=>!!cur};
 'use strict';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 let LIFT_BACK=false; // Easy to lift opened from Best fit: Done/Cancel go back to a new fit check
-const APP_VERSION='A1.21 · 26 Nov 2026';
+const APP_VERSION='A1.22 · 30 Nov 2026';
 /* ---------- switch: show screen 9 'Best fit' (true) or go straight to Send to computer (false). ?fit=0 / ?fit=1 in the link changes it on this phone. ---------- */
 const SHOW_FIT_DEFAULT=true;
 let SHOW_FIT=SHOW_FIT_DEFAULT;try{const f=new URLSearchParams(location.search).get('fit');if(f==='0'||f==='1')localStorage.setItem('fa_showfit',f);const v=localStorage.getItem('fa_showfit');if(v==='0'||v==='1')SHOW_FIT=v==='1';}catch(e){}
@@ -749,13 +750,16 @@ $$('#unitSeg button').forEach(b=>b.onclick=()=>{P.unit=b.dataset.u;saveAll();pai
 FWD.sSheet=()=>()=>afterSheet();$('#sheetGo').onclick=()=>afterSheet();
 
 /* ---------- 4 Take photo: camera, level, zoom, flash ---------- */
+let LVL_OFF=false;try{LVL_OFF=localStorage.getItem('fa_level')==='off';}catch(e){}
+function lvlChipSet(){document.body.classList.toggle('lvloff',LVL_OFF);const b=document.getElementById('lvlChip');if(b)b.textContent='Level: '+(LVL_OFF?'Off':'On');}
+document.addEventListener('click',async e=>{if(!e.target.closest('#lvlChip'))return;LVL_OFF=!LVL_OFF;try{localStorage.setItem('fa_level',LVL_OFF?'off':'on');}catch(x){}if(!LVL_OFF){const DO=window.DeviceOrientationEvent;if(DO&&typeof DO.requestPermission==='function'){try{await DO.requestPermission();}catch(x){}}try{bindLevel();}catch(x){}}lvlChipSet();toast(LVL_OFF?'Level off. Hold the phone flat over the object.':'Level on.');});
 let stream=null,levelOn=false,hwZoom=1,digZoom=1,ZOOM=1.5,tiltNow=null,FLASH=true,torchOn=false,canFlash=false,shooting=false;
 try{const z=+localStorage.getItem('fa_zoom');if(z>=1&&z<=4)ZOOM=z;if(localStorage.getItem('fa_flash')==='off')FLASH=false;}catch(e){}
 function camFrame(){const f=$('#camFrame');if(!f||!P)return;const S0=SHEETS[P.sheet],r=S0.h/S0.w,W=innerWidth,H=innerHeight,w=Math.min(W*0.92,H*0.8/r),h=w*r,top=Math.max(10,(H-h)/2-6),left=(W-w)/2;
   f.style.width=w+'px';f.style.height=h+'px';f.style.left=left+'px';f.style.top=top+'px';
   const lv=$('#lvl');lv.style.left=(left+w/2)+'px';lv.style.top=(top+h/2)+'px';lvlSize(w);$('#lvlTxt').style.top=(top+h/2+80)+'px';$('#camSheet').textContent='Sheet: '+S0.n+' · '+S0.lab;}
 addEventListener('resize',()=>{if(CURS==='sCam')camFrame();});
-ENTER.sCam=()=>{requestAnimationFrame(camFrame);$('#lvlGuide').style.display='none';$('#lvlTxt').textContent='';lvlLoop();voiceAuto();};
+ENTER.sCam=()=>{lvlChipSet();requestAnimationFrame(camFrame);$('#lvlGuide').style.display='none';$('#lvlTxt').textContent='';lvlLoop();voiceAuto();};
 FWD.sCam=()=>CUR&&CUR.cut?()=>show('sOutline'):null;
 async function applyZoom(){const v=$('#vid'),tr=stream&&stream.getVideoTracks()[0];let caps={};try{caps=tr&&tr.getCapabilities?tr.getCapabilities():{};}catch(e){}hwZoom=1;
   if(caps&&caps.zoom){const z=Math.min(caps.zoom.max,Math.max(caps.zoom.min,ZOOM));try{await tr.applyConstraints({advanced:[{zoom:z}]});hwZoom=z;}catch(e){hwZoom=1;}}
@@ -806,7 +810,7 @@ function onOri(e){if(e.beta==null)return;const t=Math.hypot(e.beta,e.gamma),ok=L
 function grabFrame(){const v=$('#vid'),vw=v.videoWidth,vh=v.videoHeight,W=v.clientWidth||innerWidth,H=v.clientHeight||innerHeight,s=Math.max(W/vw,H/vh);
   let cw=W/s/digZoom,ch=H/s/digZoom;cw=Math.min(cw,vw);ch=Math.min(ch,vh);const sx=(vw-cw)/2,sy=(vh-ch)/2,c=document.createElement('canvas');c.width=Math.round(cw);c.height=Math.round(ch);c.getContext('2d').drawImage(v,sx,sy,cw,ch,0,0,c.width,c.height);return c;}
 $('#shut').onclick=async()=>{const v=$('#vid');if(!stream||!v.videoWidth){toast('The camera is not ready.');return;}if(shooting)return;shooting=true;
-  try{if(levelOn&&tiltNow!=null&&tiltNow>5)toast('The phone is not flat. Sizes can be wrong.',2200);let lit=false;
+  try{if(!LVL_OFF&&levelOn&&tiltNow!=null&&tiltNow>5)toast('The phone is not flat. Sizes can be wrong.',2200);let lit=false;
     if(FLASH&&canFlash){await setTorch(true);lit=torchOn;if(lit)await new Promise(r=>setTimeout(r,550));}
     const shot=stream&&v.videoWidth?grabFrame():null;if(lit)await setTorch(false);if(shot)processPhoto(shot);}finally{shooting=false;}};
 $('#camFile').onclick=()=>$('#file').click();
