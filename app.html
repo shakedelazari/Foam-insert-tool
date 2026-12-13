@@ -618,7 +618,7 @@ return {open,seen,isOpen:()=>!!cur};
 'use strict';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 let LIFT_BACK=false; // Easy to lift opened from Best fit: Done/Cancel go back to a new fit check
-const APP_VERSION='A1.22 · 30 Nov 2026';
+const APP_VERSION='A1.23 · 13 Dec 2026';
 /* ---------- switch: show screen 9 'Best fit' (true) or go straight to Send to computer (false). ?fit=0 / ?fit=1 in the link changes it on this phone. ---------- */
 const SHOW_FIT_DEFAULT=true;
 let SHOW_FIT=SHOW_FIT_DEFAULT;try{const f=new URLSearchParams(location.search).get('fit');if(f==='0'||f==='1')localStorage.setItem('fa_showfit',f);const v=localStorage.getItem('fa_showfit');if(v==='0'||v==='1')SHOW_FIT=v==='1';}catch(e){}

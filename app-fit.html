@@ -10712,7 +10712,7 @@ function nfCase3D(g,f,Hf,pivot){T3.zip=null;const d=CASE3D[f.caseId];if(!d||f.mo
  const top=d.lidTop-d.floor,lf=off.children.find(o=>o.type==='Group');
  if(lf){lf.position.z=top-Hf;lf.traverse(o=>{if(c3IsFoam(o)&&o.geometry&&o.geometry.attributes.position)c3Clamp(o.geometry,f);});}
  else{const H=lidHOf(f)||f.lid||40,pl=c3PlainLid(f,H);pl.rotation.x=Math.PI;pl.position.set(0,0,top-Hf);off.add(pl);}
- place(c.g.lid,off,f.L/2,f.W/2-f.W,-d.floor-Hf);}
+ place(c.g.lid,off,f.L/2,f.W/2-f.W,-d.floor-Hf);try{if(window.nfCfg3D)window.nfCfg3D(g,f,Hf,off,top-Hf);}catch(e){console.error('setup 3D',e);}}
 function animLid(target){const v=document.querySelector('[data-view="3d"]');if(S.view!=='3d'&&v)v.click();const a0=S.lidAng,t0=performance.now();
   const fr=now=>{const k=Math.min(1,(now-t0)/800),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;S.lidAng=a0+(target-a0)*e;if(T3.pivot)T3.pivot.rotation.x=-S.lidAng*Math.PI/180;camUpdate();if(k<1)requestAnimationFrame(fr);else renderToolbar();};requestAnimationFrame(fr);}
 function exportLid(){if(!S.parts.some(p=>(p.side||'base')==='lid')){toast('No part is set to the lid.');return;}
@@ -12784,6 +12784,7 @@ html[data-theme=dark] .tmSide button+button{border-left-color:#EDE8DD}html[data-
 html[data-theme=dark] .tmAng{background:#2b2826;color:#EDE8DD}html[data-theme=dark] .tmAng small{color:#aaa196}
 body.fitmode #rotBar,body.fitmode #ctxMenu,body.fitmode #checksList{display:none!important}.nfdot{position:absolute;right:3px;top:3px;width:9px;height:9px;border-radius:50%;background:#FFD54A;border:1.5px solid #fff}body.nfreal #nfWhy{max-height:6.2em;overflow-y:auto}#nfWhy u{cursor:pointer;font-weight:700}#rsOver{position:fixed;inset:0;z-index:60;background:rgba(41,37,36,.35);display:none;align-items:flex-end}#rsOver.on{display:flex}.rsSheet{width:100%;background:#fff;border-radius:22px 22px 0 0;padding:16px 18px calc(env(safe-area-inset-bottom) + 16px);display:flex;flex-direction:column;gap:10px;font-family:Poppins,sans-serif;color:#292524;box-sizing:border-box}.rsSheet h4{margin:0;font:700 22px Antonio,sans-serif;text-transform:uppercase}.rsSheet p{margin:0;font-size:13px;line-height:1.4;color:#57504a}.rsStep{display:flex;gap:8px}.rsStep button{width:48px;height:48px;border:2px solid #292524;border-radius:12px;background:#fff;font:700 22px Poppins,sans-serif;color:#292524}#rsV{flex:1;height:48px;border:2px solid #F05325;border-radius:12px;display:grid;place-items:center;font:700 18px Poppins,sans-serif}#rsApply{height:50px;border:0;border-radius:12px;background:#2E7D32;color:#fff;font:600 16px Poppins,sans-serif}#rsCancel{height:32px;border:0;background:none;text-decoration:underline;font:600 14px Poppins,sans-serif;color:inherit}html[data-theme=dark] .rsSheet{background:#2b2826;color:#EDE8DD}html[data-theme=dark] .rsSheet p{color:#aaa196}html[data-theme=dark] .rsStep button{background:#1d1b1a;color:#EDE8DD;border-color:#EDE8DD}
 .nfchip.best{background:#2E7D32;color:#fff}
+.nfcfg{display:flex;gap:8px}.nfcfg label{flex:1;display:flex;align-items:center;gap:6px;font:700 13px Poppins,sans-serif}.nfcfg select{flex:1;min-width:0;height:36px;border:2px solid #292524;border-radius:10px;background:#fff;color:#292524;font:600 13px Poppins,sans-serif;padding:0 6px}#nfCat{font:12px/1.4 Poppins,sans-serif;color:#57504a}#nfCat .nfbad{color:#B3261E;font-weight:600}body.nfnocnc #nfAl{display:none!important}html[data-theme=dark] .nfcfg select{background:#2b2826;color:#EDE8DD;border-color:#EDE8DD}html[data-theme=dark] #nfCat{color:#aaa196}
 .nfchips.few .nfchip:not(.best):not(.sel):not(.more){display:none}
 .nfchips.few .nfchip.best{flex:2.2}
 .nfchips.few .nfchip.sel::after{display:none}
@@ -12800,7 +12801,7 @@ html[data-theme=dark] .tmStat.ok{background:#1f3a22;color:#bfe3c2}html[data-them
 const nfRoot=document.createElement('div');nfRoot.innerHTML=`<div id="nfTop"><div class="nfnav"><button id="nfBack">‹ Back</button><h2 id="nfH">Best fit</h2><div><button id="nfFwd">Forward ›</button><button class="nfm" id="nfMenuB" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div></div></div><div id="nfMenu"><div class="mp"><button class="mi" data-mi="home">Home</button><button class="mi" data-mi="lib">Scanned products</button><button class="mi" data-mi="lay">Layout</button><hr><button class="mi" data-mi="dark">Dark mode<i class="sw" id="nfDarkSw"></i></button></div></div>
 <button id="nfLid">Close lid</button><button id="nf3d" type="button" aria-label="Turn the case in 3D">3D</button><div id="nfZoom"><button id="nfZin" aria-label="Zoom in">+</button><button id="nfZout" aria-label="Zoom out">−</button></div><div id="nfOver"><canvas id="nfOverCv"></canvas><div id="nfChk"></div><div id="nfOverHint">Drag to turn · pinch to zoom</div></div><div id="nfNone">No STA-300 case fits these parts.<br>Send them to Shell-Case for a custom foam.</div>
 <div id="nfBot"><div class="nfchips" id="nfChips"></div><div id="nfWhy"></div>
-<div class="nfal" id="nfAl"><b>Align</b><div class="nfseg"><button data-al="auto">Auto</button></div></div>
+<div class="nfcfg" id="nfCfg" style="display:none"><label>Base<select id="nfCfgB" aria-label="Base"><option value="cnc">CNC foam</option><option value="div">Dividers</option><option value="empty">Empty</option></select></label><label>Lid<select id="nfCfgL" aria-label="Lid"><option value="egg">Egg foam</option><option value="pk">Pockets closed</option><option value="pko">Pockets open</option><option value="empty">Empty</option></select></label></div><div id="nfCat" style="display:none"></div><div class="nfal" id="nfAl"><b>Align</b><div class="nfseg"><button data-al="auto">Auto</button></div></div>
 <div class="nfrow2"><button class="nfsec" id="nfTurn"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="transform:scaleX(-1)"><path d="M7 3.5A6.5 6.5 0 1 0 13.5 10"/><path d="M3 1v5h5"/></svg>Turn &amp; move</button><button class="nfsec" id="nfSave"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 3h10l3 3v11H4z"/><path d="M7 3v5h6V3M7 17v-5h7v5"/></svg>Save layout</button></div><button class="nfpri" id="nfSend">Send to computer</button><div class="nflinks"><button class="nflink" id="nfEdit">Edit parts</button><button class="nflink" id="nfVid">Download video</button></div></div>`;document.body.appendChild(nfRoot);{const tmd=document.createElement('div');tmd.innerHTML=`<div id="tmOver" role="dialog" aria-label="Turn and move parts"><div class="tmTop"><button id="tmBack">‹ Back</button><h2>Turn &amp; move</h2><button id="tmDone" class="dk">Done</button></div><div class="tmSide" id="tmSide"><button data-s="base" class="on">Base</button><button data-s="lid">Lid</button></div><div class="tmHint" id="tmHint"></div><div class="tmView"><canvas id="tmCv"></canvas><div class="tmTag" id="tmCase"></div></div><div class="tmStat" id="tmStat"></div><div class="tmBar"><button class="tb" id="tmL" aria-label="Turn left 90 degrees"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5A6.5 6.5 0 1 0 13.5 10"/><path d="M3 1v5h5"/></svg>90°</button><label class="tmAng off" id="tmAngBox"><small>Angle · tap to type</small><div><input id="tmAng" type="number" inputmode="numeric" min="-359" max="359" step="1" aria-label="Exact angle in degrees" disabled><b>°</b></div></label><button class="tb" id="tmR" aria-label="Turn right 90 degrees"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="transform:scaleX(-1)"><path d="M7 3.5A6.5 6.5 0 1 0 13.5 10"/><path d="M3 1v5h5"/></svg>90°</button></div><div class="tmBar"><button class="tb" id="tmLift" disabled>Easy to lift</button><button class="tb o" id="tmAuto">Auto organize</button></div><div class="tmLinks"><button id="tmUndo">Undo</button><button id="tmReset">Reset turns</button></div></div>`;document.body.appendChild(tmd.firstChild);}
 const sizeOrder=()=>CASES.slice().sort((a,b)=>a.L*a.W-b.L*b.W);
 const nfMm=v=>NF.unit==='in'?(Math.ceil(v/25.4*10)/10)+' in':Math.ceil(v)+' mm';
@@ -13052,6 +13053,81 @@ async function nfVideo(){if(typeof MediaRecorder==='undefined'||typeof THREE==='
     const ext=/mp4/.test(mime)?'mp4':'webm',blob=new Blob(chunks,{type:mime.split(';')[0]}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Shell-Case_'+nm(FIT.rec.id)+'_packing.'+ext;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
     busy(false);toast('Video saved: '+a.download);}
   catch(e){console.error(e);busy(false);toast('The video could not be made: '+e.message);}}
+/* ===== Hybrid 330 setups (A1.23): base CNC foam / dividers / empty, lid egg foam / pockets / empty ===== */
+const CAT={B30:{title:'Hybrid 330',code:'STA-300-A30',inside:'340 × 235 × 130 mm',base:90,lid:40,divL:333,divW:232,divT:6,divH:85,shortL:113,
+  models:{B31:'Empty',B32:'With Foam',B33:'Pouch & Divider'}}};
+const NFC={base:'cnc',lid:'egg',plan:null};try{const v=JSON.parse(localStorage.getItem('fa_cfg_B30')||'null');if(v){NFC.base=v.base||'cnc';NFC.lid=v.lid||'egg';}}catch(e){}
+window.NFC=NFC;
+const NFC_ALLOW={egg:35,pk:10,pko:10,empty:40};
+function nfPartDims(p){const a=p.cur.c.o.pos;let x0=1e9,y0=1e9,z0=1e9,x1=-1e9,y1=-1e9,z1=-1e9;
+  for(let i=0;i<a.length;i+=3){const x=a[i],y=a[i+1],z=a[i+2];if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;if(z<z0)z0=z;if(z>z1)z1=z;}
+  return {x0,y0,z0,x1,y1,z1,w:x1-x0,h:y1-y0,H:z1-z0};}
+/* parts on the floor between Velcro dividers: 1 long divider (two rows), up to 2 short dividers per row */
+function nfDivPlan(f){const C=CAT[f.caseId];if(!C)return null;const G=3,T=C.divT,IL=C.divL,IW=C.divW,RH=(IW-T)/2,X0=f.L/2-IL/2,Y0=f.W/2-IW/2;
+  const it=visParts().map(p=>({p,d:nfPartDims(p)})),n=it.length,maxH=C.base+(NFC_ALLOW[NFC.lid]||0),tall=it.filter(o=>o.d.H>maxH+0.5);
+  const res={ok:false,mode:null,place:[],divs:[],tall,maxH,n,alone:0,shorts:0,long:false};if(!n){res.ok=true;res.mode='none';return res;}
+  const orient=(o,lim)=>{const c=[[o.d.w,o.d.h,0],[o.d.h,o.d.w,1]].filter(v=>v[1]+2*G<=lim+1e-6);if(!c.length)return null;c.sort((a,b)=>a[0]-b[0]);return c[0];};
+  let best=null;
+  if(n<=10&&it.every(o=>orient(o,RH))){
+    for(let mask=0;mask<(1<<n);mask++){const rows=[[],[]];for(let i=0;i<n;i++){const o=orient(it[i],RH);rows[(mask>>i)&1].push({o:it[i],w:o[0],h:o[1],rot:o[2]});}
+      let ok=true,alone=0,divs=0,fill=0;const rs=[];
+      for(const row of rows){row.sort((a,b)=>b.w-a.w);const m=row.length,sx=row.reduce((a,b)=>a+b.w,0);let k=Math.min(2,Math.max(0,m-1)),tot=0;
+        for(;;){tot=sx+G*(m+k+1)+k*T;if(tot<=IL||k===0)break;k--;}if(m&&tot>IL){ok=false;break;}alone+=m<=k+1?m:k;divs+=k;fill=Math.max(fill,tot/IL);rs.push({row,k});}
+      if(!ok)continue;const sc=alone*1000-fill*100-divs;if(!best||sc>best.sc)best={sc,rs,alone,divs};}}
+  const put=(o,x,y,w,h,rot)=>res.place.push({p:o.p,d:o.d,x,y,w,h,rot});
+  if(best){res.ok=true;res.mode='rows';res.long=true;res.alone=best.alone;res.shorts=best.divs;res.divs.push([X0,Y0+RH,X0+IL,Y0+RH+T]);
+    best.rs.forEach((r,ri)=>{const ry=ri?Y0+RH+T:Y0,m=r.row.length;if(!m)return;const k=r.k,groups=[];
+      if(m<=k+1)r.row.forEach(c=>groups.push([c]));else{for(let i=0;i<k;i++)groups.push([r.row[i]]);groups.push(r.row.slice(k));}
+      const gw=groups.map(g=>g.reduce((a,b)=>a+b.w,0)+G*(g.length+1)),extra=(IL-gw.reduce((a,b)=>a+b,0)-k*T)/groups.length;let x=X0;
+      groups.forEach((g,gi)=>{let px=x+extra/2+G;for(const c of g){put(c.o,px,ry+(RH-c.h)/2,c.w,c.h,c.rot);px+=c.w+G;}x+=gw[gi]+extra;
+        if(gi<groups.length-1){res.divs.push([x,ry+(RH-C.shortL)/2,x+T,ry+(RH+C.shortL)/2]);x+=T;}});});
+    return res;}
+  /* no rows: shelves across the case (the long divider between the first two shelves when there is room) */
+  const its=it.map(o=>{let c=[[Math.max(o.d.w,o.d.h),Math.min(o.d.w,o.d.h),o.d.w>=o.d.h?0:1]];if(c[0][0]+2*G>IL)c=[[Math.min(o.d.w,o.d.h),Math.max(o.d.w,o.d.h),o.d.w>=o.d.h?1:0]];return {o,w:c[0][0],h:c[0][1],rot:c[0][2]};}).sort((a,b)=>b.h-a.h);
+  if(its.some(c=>c.w+2*G>IL)){res.why='too long';return res;}
+  const sh=[];let cur=null;for(const c of its){if(!cur||cur.x+c.w+G>IL){cur={x:G,h:0,items:[]};sh.push(cur);}cur.items.push(c);cur.x+=c.w+G;cur.h=Math.max(cur.h,c.h);}
+  let tot=sh.reduce((a,b)=>a+b.h,0)+G*(sh.length+1);if(tot>IW){res.why='too big';return res;}
+  const lg=sh.length>=2&&tot+T<=IW;if(lg)tot+=T;res.ok=true;res.mode='loose';res.long=lg;let y=Y0+(IW-tot)/2+G;
+  sh.forEach((h,i)=>{let x=X0+(IL-h.x-G)/2+G;for(const c of h.items){put(c.o,x,y+(h.h-c.h)/2,c.w,c.h,c.rot);x+=c.w+G;}y+=h.h+G;if(lg&&i===0){res.divs.push([X0,y-G/2,X0+IL,y-G/2+T]);y+=T;}});
+  return res;}
+function nfEgg(f,top){const geo=new THREE.PlaneGeometry(333,233,96,68),a=geo.attributes.position.array,R=35,hx=166.5,hy=116.5,P=38;
+  for(let i=0;i<a.length;i+=3){let x=a[i],y=a[i+1];const ax=Math.abs(x),ay=Math.abs(y);if(ax>hx-R&&ay>hy-R){const cx=hx-R,cy=hy-R,dx=ax-cx,dy=ay-cy,dl=Math.hypot(dx,dy);if(dl>R){x=Math.sign(x)*(cx+dx/dl*R);y=Math.sign(y)*(cy+dy/dl*R);}}
+    a[i]=x;a[i+1]=y;a[i+2]=top-(27.5+12.5*Math.cos(2*Math.PI*x/P)*Math.cos(2*Math.PI*y/P));}
+  geo.computeVertexNormals();const m=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:0x403c3a,side:THREE.DoubleSide}));m.position.set(f.L/2,-f.W/2,0);m.userData.cfg=true;return m;}
+function nfPockets(f,open,top){const h=new THREE.Group(),mat=c=>new THREE.MeshLambertMaterial({color:c}),bx=(w,d,t,x,y,z,c)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,d,t),mat(c));m.position.set(x,y,z);h.add(m);};
+  bx(326,222,5,0,-111,-2.5,0x6d6863);
+  for(const sx of [-81,81]){bx(152,104,20,sx,-108,-15,0x85807a);bx(152,3,21,sx,-108+50,-15.5,0x2f2c2b);bx(10,6,23,sx+60,-108+50,-16,0xbdb6ad);}
+  h.position.set(f.L/2,-3,top-4);h.rotation.x=open?Math.PI/3:0;h.userData.cfg=true;return h;}
+function nfCfg3D(g,f,Hf,off,top){if(!CAT[f.caseId])return;
+  off.children.forEach(o=>{if(o.type==='Group'&&!o.userData.cfg)o.visible=false;});
+  if(NFC.base!=='cnc')g.children.forEach(o=>{if(o.isMesh&&!o.userData.part&&!o.userData.case3d)o.visible=false;});
+  if(NFC.base==='empty')(T3.partMeshes||[]).forEach(m=>m.visible=false);
+  if(NFC.base==='div'){const pl=NFC.plan=nfDivPlan(f),C=CAT[f.caseId];
+    if(pl&&pl.ok){for(const q of pl.place){const m=(T3.partMeshes||[]).find(o=>o.userData.part===q.p);if(!m)continue;const d=q.d;m.rotation.z=q.rot?Math.PI/2:0;
+        const mx=q.rot?-d.y1:d.x0,my=q.rot?d.x0:d.y0;m.position.set(q.x-mx,q.y-my,-d.z0);m.userData.zFinal=-d.z0;
+        if(pl.tall.some(t=>t.p===q.p)&&m.material&&m.material.color)m.material.color.set('#B3261E');}
+      const dm=new THREE.MeshLambertMaterial({color:0x7a746e});
+      for(const r of pl.divs){const w=r[2]-r[0],d=r[3]-r[1],m=new THREE.Mesh(new THREE.BoxGeometry(w,d,C.divH),dm);m.position.set((r[0]+r[2])/2,(r[1]+r[3])/2,C.divH/2);m.userData.case3d=true;g.add(m);}}
+    else (T3.partMeshes||[]).forEach(m=>m.visible=false);}
+  if(NFC.lid==='egg')off.add(nfEgg(f,top));else if(NFC.lid==='pk'||NFC.lid==='pko')off.add(nfPockets(f,NFC.lid==='pko',top));}
+window.nfCfg3D=nfCfg3D;
+function nfCatLine(id){const C=CAT[id];const b=NFC.base,l=NFC.lid,mdl=(b==='div'||l==='pk'||l==='pko')?'B33':l==='egg'?'B32':'B31';
+  let t='<b>'+C.title+'</b> ('+C.code+') · order <b>STA-300-'+mdl+'</b> '+C.models[mdl];
+  if(b==='cnc')t+=' + custom CNC foam';if(b==='div'&&l==='egg')t+=' + egg foam';if(b!=='div'&&mdl==='B33')t+=' (dividers not used)';if(b==='cnc'&&mdl==='B32')t+=' (pick &amp; pluck foam replaced)';return t;}
+function nfCfgUI(){const row=q('#nfCfg'),cat=q('#nfCat');if(!row||!cat)return;const id=NF.shown,on=!!(id&&CAT[id]&&NF.sel===id&&stat(id)!=='no');
+  row.style.display=cat.style.display=on?'':'none';document.body.classList.toggle('nfnocnc',on&&NFC.base!=='cnc');if(!on)return;
+  q('#nfCfgB').value=NFC.base;q('#nfCfgL').value=NFC.lid;const C=CAT[id],L=[nfCatLine(id)];
+  if(NFC.base==='div'){let pl=NFC.plan;if(!pl)try{pl=NFC.plan=nfDivPlan(S.foam);}catch(e){pl=null;}
+    if(!pl||!pl.ok)L.push('<span class="nfbad">✗ Dividers: the parts do not fit in '+C.divL+' × '+C.divW+' mm. Use CNC foam or a bigger case.</span>');
+    else if(pl.mode==='rows')L.push('✓ Dividers: 1 long + '+pl.shorts+' short. '+(pl.alone===pl.n?'Each part has its own space.':pl.alone+' of '+pl.n+' parts have their own space.'));
+    else L.push('✓ Fits on the floor'+(pl.long?' with the long divider':'')+'. The parts are loose: the short dividers do not fit between them.');
+    if(pl&&pl.tall.length)L.push('<span class="nfbad">✗ Too tall: '+pl.tall.map(o=>o.p.name+' '+Math.round(o.d.H)+' mm').join(', ')+'. Max '+pl.maxH+' mm with '+({egg:'egg foam',pk:'pockets',pko:'pockets',empty:'an empty lid'}[NFC.lid])+' in the lid.</span>');}
+  else if(NFC.base==='cnc'&&S.parts.some(p=>(p.side||'base')==='lid'))L.push('<span class="nfbad">Some parts are in the lid foam. The Hybrid 330 has no CNC lid foam.</span>');
+  else if(NFC.base==='empty')L.push('Empty case: inside '+C.inside+' · base '+C.base+' mm · lid '+C.lid+' mm.');
+  cat.innerHTML=L.join('<br>');{const t=q('#nfTurn');if(t&&NFC.base!=='cnc')t.disabled=true;}}
+document.addEventListener('change',e=>{const t=e.target;if(t.id!=='nfCfgB'&&t.id!=='nfCfgL')return;if(t.id==='nfCfgB')NFC.base=t.value;else NFC.lid=t.value;
+  try{localStorage.setItem('fa_cfg_B30',JSON.stringify({base:NFC.base,lid:NFC.lid}));}catch(x){}NFC.plan=null;
+  try{build3D();if(NF.lock&&window.nfTopView)window.nfTopView();}catch(x){console.error(x);}render();});
 function render(){
   const bid=bestId(),rec=bid?CASES.find(c=>c.id===bid):null,ord=sizeOrder();if(!NF.sel)NF.sel=rec?rec.id:ord[ord.length-1].id;
   document.body.classList.toggle('nfhas',!!rec);
@@ -13066,7 +13142,7 @@ function render(){
   w.className=ss;w.innerHTML=lines.join('<br>');
   document.body.classList.toggle('nfred',ss==='no'&&!realRed);document.body.classList.toggle('nfreal',!!realRed);document.body.classList.toggle('nfhas',!!rec||!!realRed);q('#nfAl').style.display=rec?'':'none';if(!rec&&realRed)w.innerHTML+='<br><span style="color:#6b645d">No STA-300 case fits. Send to Shell-Case for a custom foam.</span>';if(ss==='no'&&!realRed)requestAnimationFrame(()=>drawOver(sel));
   const shown=NF.shown;{const e=shown&&S.ladder&&S.ladder.find(x=>x.c.id===shown),n=e&&e.options?Math.min(3,e.options.length):0,sg=q('#nfAl .nfseg');if(NF.align!=='auto'&&!(+NF.align<n))NF.align='auto';sg.innerHTML='<button data-al="auto">Auto</button>'+Array.from({length:n},(_,i)=>'<button data-al="'+i+'">'+(i+1)+'</button>').join('');sg.querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b.dataset.al===String(NF.align));b.disabled=!shown||!!NF.redFor;});}
-  q('#nfLid').textContent=nfLidLab(S.lidAng||0);q('#nfTurn').disabled=!(shown||NF.redFor);
+  q('#nfLid').textContent=nfLidLab(S.lidAng||0);q('#nfTurn').disabled=!(shown||NF.redFor);try{nfCfgUI();}catch(e){console.error(e);}
   requestAnimationFrame(nfLayout);}
 window.__startFit=function(){document.body.classList.add('fitmode');NF.lock=true;document.body.classList.add('nftop');q('#nf3d').onclick=()=>{if(NF.lock)nfUnlock();else window.nfLockTop();};const sp=document.getElementById('fitSplash');if(sp)sp.remove();const nb=q('#btnNext');if(nb&&nb.parentElement)nb.parentElement.classList.add('fithide');
   S.parts.forEach(p=>{if(!p.fitSide)p.fitSide='auto';});
