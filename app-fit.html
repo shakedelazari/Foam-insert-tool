@@ -10679,13 +10679,13 @@ function lidInner(){const lp=S.parts.filter(p=>(p.side||'base')==='lid');if(!lp.
   for(const q of Ll.per){const m=partMesh(q.p,q.c,null,null,1);m.position.set(q.x+PAD,q.y+PAD,Ll.Hf+q.s-q.H);g.add(m);}
   return {g,lh:Ll.Hf};}
 /* ===== real STA-300 case models in the 3D view (A1.22) ===== */
-const CASE3D={B30:{file:'case-A30',floor:-85.5,lidTop:41.1,hy:-0.5,hz:-124},B11:{file:'case-A11',floor:-50,lidTop:25,hy:0,hz:-63.5},B15:{file:'case-A15',floor:-55,lidTop:30,hy:0,hz:-93.5},B20:{file:'case-A20',floor:-60,lidTop:35,hy:0,hz:-115},B35:{file:'case-A35',floor:-65.22,lidTop:41.1,hy:-0.5,hz:-144.5},B40:{file:'case-A40',floor:-89.91,lidTop:46.1,hy:-0.5,hz:-171.5},B50:{file:'case-A50',floor:-98.72,lidTop:41.1,hy:-0.5,hz:-178.5}};const _c3={};
+const CASE3D={B30:{file:'case-A30',floor:-85.5,lidTop:41.1,hy:-0.5,hz:-124},B11:{file:'case-A11',floor:-50.5,lidTop:29,hy:0.2,hz:-65},B15:{file:'case-A15',floor:-55,lidTop:30,hy:0,hz:-93.5},B20:{file:'case-A20',floor:-60,lidTop:35,hy:0,hz:-115},B35:{file:'case-A35',floor:-65.22,lidTop:41.1,hy:-0.5,hz:-144.5},B40:{file:'case-A40',floor:-89.91,lidTop:46.1,hy:-0.5,hz:-171.5},B50:{file:'case-A50',floor:-98.72,lidTop:41.1,hy:-0.5,hz:-178.5}};const _c3={};
 function c3Load(id){const d=CASE3D[id];if(!d)return null;if(_c3[id])return _c3[id].ready?_c3[id]:null;_c3[id]={ready:false};
  Promise.all([fetch(d.file+'.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}),fetch(d.file+'.bin').then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer();})]).then(([info,buf])=>{
   const geo=m=>{const n=m.count,q=new Uint16Array(buf,m.pos,n*3),sn=new Int8Array(buf,m.nrm,n*3),p=new Float32Array(n*3),nn=new Float32Array(n*3);
    for(let i=0;i<n*3;i++){const k=i%3;p[i]=m.lo[k]+q[i]/65535*(m.hi[k]-m.lo[k]);nn[i]=sn[i]/127;}
    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(nn,3));return g;};
-  const o=_c3[id];o.g={};for(const k of ['base','lid','zip'])if(info[k])o.g[k]=geo(info[k]);o.ready=true;
+  const o=_c3[id];o.g={};for(const k of ['base','lid','zip','org'])if(info[k])o.g[k]=geo(info[k]);o.ready=true;
   try{if(T3.ready&&S.foam&&S.foam.caseId===id){build3D();if(window.__NF&&window.__NF.lock&&window.nfTopView)window.nfTopView();}}catch(e){console.error(e);}
  }).catch(e=>{console.warn('case model not loaded',e);});return null;}
 /* pull foam corners in at the face that meets the case (chamfer: e on the short sides, s on the long sides) */
@@ -10712,7 +10712,7 @@ function nfCase3D(g,f,Hf,pivot){T3.zip=null;const d=CASE3D[f.caseId];if(!d||f.mo
  const top=d.lidTop-d.floor,lf=off.children.find(o=>o.type==='Group');
  if(lf){lf.position.z=top-Hf;lf.traverse(o=>{if(c3IsFoam(o)&&o.geometry&&o.geometry.attributes.position)c3Clamp(o.geometry,f);});}
  else{const H=lidHOf(f)||f.lid||40,pl=c3PlainLid(f,H);pl.rotation.x=Math.PI;pl.position.set(0,0,top-Hf);off.add(pl);}
- place(c.g.lid,off,f.L/2,f.W/2-f.W,-d.floor-Hf);try{if(window.nfCfg3D)window.nfCfg3D(g,f,Hf,off,top-Hf);}catch(e){console.error('setup 3D',e);}}
+ place(c.g.lid,off,f.L/2,f.W/2-f.W,-d.floor-Hf);if(c.g.org){const om=place(c.g.org,off,f.L/2,f.W/2-f.W,-d.floor-Hf);om.material=T3.orgMat||(T3.orgMat=new THREE.MeshStandardMaterial({color:0x6a6662,roughness:.85,side:THREE.DoubleSide}));om.userData.org=true;om.visible=false;}try{if(window.nfCfg3D)window.nfCfg3D(g,f,Hf,off,top-Hf);}catch(e){console.error('setup 3D',e);}}
 function animLid(target){const v=document.querySelector('[data-view="3d"]');if(S.view!=='3d'&&v)v.click();const a0=S.lidAng,t0=performance.now();
   const fr=now=>{const k=Math.min(1,(now-t0)/800),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;S.lidAng=a0+(target-a0)*e;if(T3.pivot)T3.pivot.rotation.x=-S.lidAng*Math.PI/180;camUpdate();if(k<1)requestAnimationFrame(fr);else renderToolbar();};requestAnimationFrame(fr);}
 function exportLid(){if(!S.parts.some(p=>(p.side||'base')==='lid')){toast('No part is set to the lid.');return;}
@@ -13061,7 +13061,7 @@ const CAT={};[['B11',311,210,120,75,25,50,200,117,50,0,1,'mesh'],['B15',315,240,
   const k=id==='B30'?[31,32,33]:{B11:[11,12,13],B15:[16,17,18],B20:[21,22,23],B35:[36,37,38],B40:[41,42,43],B50:[51,52,53]}[id];
   const divW=iW-3,C={title:'Hybrid '+n,code:'STA-300-A'+c0,inside:Li+' × '+Wi+' × '+Hi+' mm',base:Bd,lid:Ld,divL:iL-7,divW,divT:8,divH:b,long:lg,perRow:pr,lidKind:lk,
    shortL:lg?Math.round((divW-8)/2+1):divW,floorZ:({B30:-6.5,B35:-3.78,B40:-7.09,B50:-8.28})[id]||0,eggL:iL-7,eggW:iW-2,m:k.map(v=>'B'+v),models:{}};
-  C.models[C.m[0]]='Empty';C.models[C.m[1]]='With Foam';C.models[C.m[2]]='Pouch & Divider';if(id==='B30'){C.divH=90;C.shortL=113;}if(n>=330)C.recess=15;CAT[id]=C;});
+  C.models[C.m[0]]='Empty';C.models[C.m[1]]='With Foam';C.models[C.m[2]]='Pouch & Divider';if(id==='B30'){C.divH=90;C.shortL=113;}if(n>=330)C.recess=15;if(id==='B11'){C.divW=123;C.shortL=123;C.divL=204;C.divH=50;C.eggL=200;C.eggW=117;C.eggT=30;C.real=true;}CAT[id]=C;});
 const NFC={base:'cnc',lid:'egg',plan:null};try{const v=JSON.parse(localStorage.getItem('fa_cfg_B30')||'null');if(v){NFC.base=v.base||'cnc';NFC.lid=v.lid||'egg';}}catch(e){}
 window.NFC=NFC;
 const nfAllow=C=>({egg:C.lid-5,pk:10,pko:10,empty:C.lid}[NFC.lid]||0);
@@ -13096,7 +13096,7 @@ function nfDivPlan(f,loose){const C=CAT[f.caseId];if(!C)return null;const G=3,T=
   const lg=!loose&&C.long&&sh.length>=2&&tot+T<=IW;if(lg)tot+=T;res.ok=true;res.mode='loose';res.long=lg;let y=Y0+(IW-tot)/2+G;
   sh.forEach((h,i)=>{let x=X0+(IL-h.x-G)/2+G;for(const c of h.items){put(c.o,x,y+(h.h-c.h)/2,c.w,c.h,c.rot);x+=c.w+G;}y+=h.h+G;if(lg&&i===0){res.divs.push([X0,y-G/2,X0+IL,y-G/2+T]);y+=T;}});
   return res;}
-function nfEgg(f,top){const C=CAT[f.caseId],EL=C.eggL,EW=C.eggW,Ld=C.lid,geo=new THREE.PlaneGeometry(EL,EW,Math.round(EL/3.5),Math.round(EW/3.5)),a=geo.attributes.position.array,R=Math.min(35,EW/4),hx=EL/2,hy=EW/2,P=38;
+function nfEgg(f,top){const C=CAT[f.caseId],EL=C.eggL,EW=C.eggW,Ld=C.eggT||C.lid,geo=new THREE.PlaneGeometry(EL,EW,Math.round(EL/3.5),Math.round(EW/3.5)),a=geo.attributes.position.array,R=Math.min(35,EW/4),hx=EL/2,hy=EW/2,P=38;
   for(let i=0;i<a.length;i+=3){let x=a[i],y=a[i+1];const ax=Math.abs(x),ay=Math.abs(y);if(ax>hx-R&&ay>hy-R){const cx=hx-R,cy=hy-R,dx=ax-cx,dy=ay-cy,dl=Math.hypot(dx,dy);if(dl>R){x=Math.sign(x)*(cx+dx/dl*R);y=Math.sign(y)*(cy+dy/dl*R);}}
     a[i]=x;a[i+1]=y;a[i+2]=top-Ld*(0.6875+0.3125*Math.cos(2*Math.PI*x/P)*Math.cos(2*Math.PI*y/P));}
   geo.computeVertexNormals();const m=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:0x403c3a,side:THREE.DoubleSide}));m.position.set(f.L/2,-f.W/2,0);m.userData.cfg=true;return m;}
@@ -13137,7 +13137,7 @@ function nfCfg3D(g,f,Hf,off,top){if(!CAT[f.caseId])return;
       /* B30 and up: the hand recess behind the handle pushes the front wall in ~15 mm, so a divider there ends at the recess */
       for(const r0 of pl.divs){const r=r0.slice();if(C.recess&&(r[3]-r[1])>(r[2]-r[0])&&r[1]<=f.W/2-C.divW/2+1&&Math.abs((r[0]+r[2])/2-f.L/2)<128)r[1]+=C.recess;g.add(nfDivider(r,C));}}
     else (T3.partMeshes||[]).forEach(m=>m.visible=false);}
-  if(NFC.lid==='egg')off.add(nfEgg(f,top));else if(NFC.lid==='pk'||NFC.lid==='pko')off.add(CAT[f.caseId].lidKind==='mesh'?nfMesh(f,top):nfPockets(f,NFC.lid==='pko',top));}
+  if(NFC.lid==='egg')off.add(nfEgg(f,top));else if(NFC.lid==='pk'||NFC.lid==='pko'){const om=off.children.find(o=>o.userData&&o.userData.org);if(om)om.visible=true;else off.add(CAT[f.caseId].lidKind==='mesh'?nfMesh(f,top):nfPockets(f,NFC.lid==='pko',top));}}
 window.nfCfg3D=nfCfg3D;
 function nfCatLine(id){const C=CAT[id];const b=NFC.base,l=NFC.lid,mdl=(b==='div'||l==='pk'||l==='pko')?C.m[2]:l==='egg'?C.m[1]:C.m[0];
   let t='<b>'+C.title+'</b> ('+C.code+') · order <b>STA-300-'+mdl+'</b> '+C.models[mdl];
