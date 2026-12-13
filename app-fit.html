@@ -13054,7 +13054,7 @@ async function nfVideo(){if(typeof MediaRecorder==='undefined'||typeof THREE==='
     busy(false);toast('Video saved: '+a.download);}
   catch(e){console.error(e);busy(false);toast('The video could not be made: '+e.message);}}
 /* ===== Hybrid 330 setups (A1.23): base CNC foam / dividers / empty, lid egg foam / pockets / empty ===== */
-const CAT={B30:{title:'Hybrid 330',code:'STA-300-A30',inside:'340 × 235 × 130 mm',base:90,lid:40,divL:333,divW:232,divT:6,divH:85,shortL:113,
+const CAT={B30:{title:'Hybrid 330',code:'STA-300-A30',inside:'340 × 235 × 130 mm',base:90,lid:40,divL:333,divW:232,divT:8,divH:90,shortL:113,floorZ:-6.5,
   models:{B31:'Empty',B32:'With Foam',B33:'Pouch & Divider'}}};
 const NFC={base:'cnc',lid:'egg',plan:null};try{const v=JSON.parse(localStorage.getItem('fa_cfg_B30')||'null');if(v){NFC.base=v.base||'cnc';NFC.lid=v.lid||'egg';}}catch(e){}
 window.NFC=NFC;
@@ -13063,12 +13063,12 @@ function nfPartDims(p){const a=p.cur.c.o.pos;let x0=1e9,y0=1e9,z0=1e9,x1=-1e9,y1
   for(let i=0;i<a.length;i+=3){const x=a[i],y=a[i+1],z=a[i+2];if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;if(z<z0)z0=z;if(z>z1)z1=z;}
   return {x0,y0,z0,x1,y1,z1,w:x1-x0,h:y1-y0,H:z1-z0};}
 /* parts on the floor between Velcro dividers: 1 long divider (two rows), up to 2 short dividers per row */
-function nfDivPlan(f){const C=CAT[f.caseId];if(!C)return null;const G=3,T=C.divT,IL=C.divL,IW=C.divW,RH=(IW-T)/2,X0=f.L/2-IL/2,Y0=f.W/2-IW/2;
+function nfDivPlan(f,loose){const C=CAT[f.caseId];if(!C)return null;const G=3,T=C.divT,IL=C.divL,IW=C.divW,RH=(IW-T)/2,X0=f.L/2-IL/2,Y0=f.W/2-IW/2;
   const it=visParts().map(p=>({p,d:nfPartDims(p)})),n=it.length,maxH=C.base+(NFC_ALLOW[NFC.lid]||0),tall=it.filter(o=>o.d.H>maxH+0.5);
   const res={ok:false,mode:null,place:[],divs:[],tall,maxH,n,alone:0,shorts:0,long:false};if(!n){res.ok=true;res.mode='none';return res;}
   const orient=(o,lim)=>{const c=[[o.d.w,o.d.h,0],[o.d.h,o.d.w,1]].filter(v=>v[1]+2*G<=lim+1e-6);if(!c.length)return null;c.sort((a,b)=>a[0]-b[0]);return c[0];};
   let best=null;
-  if(n<=10&&it.every(o=>orient(o,RH))){
+  if(!loose&&n<=10&&it.every(o=>orient(o,RH))){
     for(let mask=0;mask<(1<<n);mask++){const rows=[[],[]];for(let i=0;i<n;i++){const o=orient(it[i],RH);rows[(mask>>i)&1].push({o:it[i],w:o[0],h:o[1],rot:o[2]});}
       let ok=true,alone=0,divs=0,fill=0;const rs=[];
       for(const row of rows){row.sort((a,b)=>b.w-a.w);const m=row.length,sx=row.reduce((a,b)=>a+b.w,0);let k=Math.min(2,Math.max(0,m-1)),tot=0;
@@ -13087,7 +13087,7 @@ function nfDivPlan(f){const C=CAT[f.caseId];if(!C)return null;const G=3,T=C.divT
   if(its.some(c=>c.w+2*G>IL)){res.why='too long';return res;}
   const sh=[];let cur=null;for(const c of its){if(!cur||cur.x+c.w+G>IL){cur={x:G,h:0,items:[]};sh.push(cur);}cur.items.push(c);cur.x+=c.w+G;cur.h=Math.max(cur.h,c.h);}
   let tot=sh.reduce((a,b)=>a+b.h,0)+G*(sh.length+1);if(tot>IW){res.why='too big';return res;}
-  const lg=sh.length>=2&&tot+T<=IW;if(lg)tot+=T;res.ok=true;res.mode='loose';res.long=lg;let y=Y0+(IW-tot)/2+G;
+  const lg=!loose&&sh.length>=2&&tot+T<=IW;if(lg)tot+=T;res.ok=true;res.mode='loose';res.long=lg;let y=Y0+(IW-tot)/2+G;
   sh.forEach((h,i)=>{let x=X0+(IL-h.x-G)/2+G;for(const c of h.items){put(c.o,x,y+(h.h-c.h)/2,c.w,c.h,c.rot);x+=c.w+G;}y+=h.h+G;if(lg&&i===0){res.divs.push([X0,y-G/2,X0+IL,y-G/2+T]);y+=T;}});
   return res;}
 function nfEgg(f,top){const geo=new THREE.PlaneGeometry(333,233,96,68),a=geo.attributes.position.array,R=35,hx=166.5,hy=116.5,P=38;
@@ -13095,23 +13095,29 @@ function nfEgg(f,top){const geo=new THREE.PlaneGeometry(333,233,96,68),a=geo.att
     a[i]=x;a[i+1]=y;a[i+2]=top-(27.5+12.5*Math.cos(2*Math.PI*x/P)*Math.cos(2*Math.PI*y/P));}
   geo.computeVertexNormals();const m=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:0x403c3a,side:THREE.DoubleSide}));m.position.set(f.L/2,-f.W/2,0);m.userData.cfg=true;return m;}
 /* lid organizer: flat fabric sewn 10 mm into the lid (below the binding): 2 outer pockets on the hinge side, 1 big inner compartment behind them,
-   covered by a protective flap hinged at the far edge of the lid */
+   covered by a protective flap (rounded corners) hinged at the far edge of the lid; closed it stays inside the lid */
+function nfRR(w,h,r){const s=new THREE.Shape(),x=-w/2,y=-h/2;r=Math.min(r,w/2,h/2);s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+h-r);s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);s.lineTo(x+r,y+h);s.quadraticCurveTo(x,y+h,x,y+h-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);return new THREE.ShapeGeometry(s,12);}
 function nfPockets(f,open,top){const g=new THREE.Group(),mat=c=>new THREE.MeshLambertMaterial({color:c,side:THREE.DoubleSide}),D=10,
-  bx=(par,w,d,t,x,y,z,c)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,d,t),mat(c));m.position.set(x,y,z);par.add(m);return m;};
-  bx(g,326,140,0.6,f.L/2,-73,D,0x6d6863);bx(g,1.2,140,0.8,f.L/2,-73,D-0.2,0x2f2c2b);bx(g,326,6,0.8,f.L/2,-143,D-0.2,0x2f2c2b);
-  for(const sx of [-81,81])bx(g,150,2,0.8,f.L/2+sx,-128,D-0.3,0x2f2c2b);
-  const h=new THREE.Group();h.position.set(f.L/2,-f.W+4,D-0.6);bx(h,326,224,0.6,0,112,0,0x77716b);bx(h,326,5,0.8,0,0,-0.2,0x2f2c2b);
+  sh=(par,geo,x,y,z,c)=>{const m=new THREE.Mesh(geo,mat(c));m.position.set(x,y,z);par.add(m);return m;};
+  sh(g,nfRR(314,142,30),f.L/2,-75,D,0x6d6863);sh(g,nfRR(1.5,138,0),f.L/2,-75,D-0.3,0x2f2c2b);sh(g,nfRR(312,6,3),f.L/2,-143,D-0.3,0x2f2c2b);
+  for(const sx of [-79,79])sh(g,nfRR(146,2,1),f.L/2+sx,-128,D-0.4,0x2f2c2b);
+  const h=new THREE.Group();h.position.set(f.L/2,-f.W+7,D-1);sh(h,nfRR(314,218,32),0,109,0,0x77716b);sh(h,nfRR(300,5,2.5),0,4,-0.3,0x2f2c2b);
   h.rotation.x=open?-155*Math.PI/180:0;g.add(h);g.userData.cfg=true;return g;}
+/* a divider like STA-300-312 / 313: 8 mm wall, top binding, a Velcro T-tab at each end (40 mm wide) that holds it to the wall or the long divider */
+function nfDivider(r,C){const grp=new THREE.Group(),along=(r[2]-r[0])>=(r[3]-r[1]),len=along?r[2]-r[0]:r[3]-r[1],cx=(r[0]+r[2])/2,cy=(r[1]+r[3])/2,H=C.divH,T=C.divT,z0=C.floorZ,
+    M=c=>new THREE.MeshLambertMaterial({color:c}),box=(a,b,h,x,y,z,c)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(along?a:b,along?b:a,h),M(c));m.position.set(along?cx+x:cx+y,along?cy+y:cy+x,z);grp.add(m);};
+  const tab=2.5,wl=len-2*tab,bh=13;
+  box(wl,T,H-bh,0,0,z0+(H-bh)/2,0x7a746e);box(wl,2.5,bh,0,0,z0+H-bh/2,0x3a3735);box(wl,T+1,2,0,0,z0+H-bh,0x3a3735);
+  for(const e of [-1,1]){box(tab,40.5,H-16,e*(len/2-tab/2),0,z0+(H-16)/2+4,0x55504b);box(tab+0.4,30,H-30,e*(len/2-tab/2),0,z0+(H-30)/2+11,0x3f3b38);}
+  grp.userData.case3d=true;grp.traverse(o=>{o.userData.case3d=true;});return grp;}
 function nfCfg3D(g,f,Hf,off,top){if(!CAT[f.caseId])return;
   off.children.forEach(o=>{if(o.type==='Group'&&!o.userData.cfg)o.visible=false;});
   if(NFC.base!=='cnc')g.children.forEach(o=>{if(o.isMesh&&!o.userData.part&&!o.userData.case3d)o.visible=false;});
-  if(NFC.base==='empty')(T3.partMeshes||[]).forEach(m=>m.visible=false);
-  if(NFC.base==='div'){const pl=NFC.plan=nfDivPlan(f),C=CAT[f.caseId];
+  if(NFC.base==='div'||NFC.base==='empty'){const pl=NFC.plan=nfDivPlan(f,NFC.base==='empty'),C=CAT[f.caseId];
     if(pl&&pl.ok){for(const q of pl.place){const m=(T3.partMeshes||[]).find(o=>o.userData.part===q.p);if(!m)continue;const d=q.d;m.rotation.z=q.rot?Math.PI/2:0;
-        const mx=q.rot?-d.y1:d.x0,my=q.rot?d.x0:d.y0;m.position.set(q.x-mx,q.y-my,-d.z0);m.userData.zFinal=-d.z0;
+        const mx=q.rot?-d.y1:d.x0,my=q.rot?d.x0:d.y0;m.position.set(q.x-mx,q.y-my,C.floorZ-d.z0);m.userData.zFinal=C.floorZ-d.z0;
         if(pl.tall.some(t=>t.p===q.p)&&m.material&&m.material.color)m.material.color.set('#B3261E');}
-      const dm=new THREE.MeshLambertMaterial({color:0x7a746e});
-      for(const r of pl.divs){const w=r[2]-r[0],d=r[3]-r[1],m=new THREE.Mesh(new THREE.BoxGeometry(w,d,C.divH),dm);m.position.set((r[0]+r[2])/2,(r[1]+r[3])/2,C.divH/2);m.userData.case3d=true;g.add(m);}}
+      for(const r of pl.divs)g.add(nfDivider(r,C));}
     else (T3.partMeshes||[]).forEach(m=>m.visible=false);}
   if(NFC.lid==='egg')off.add(nfEgg(f,top));else if(NFC.lid==='pk'||NFC.lid==='pko')off.add(nfPockets(f,NFC.lid==='pko',top));}
 window.nfCfg3D=nfCfg3D;
@@ -13127,7 +13133,9 @@ function nfCfgUI(){const row=q('#nfCfg'),cat=q('#nfCat');if(!row||!cat)return;co
     else L.push('✓ Fits on the floor'+(pl.long?' with the long divider':'')+'. The parts are loose: the short dividers do not fit between them.');
     if(pl&&pl.tall.length)L.push('<span class="nfbad">✗ Too tall: '+pl.tall.map(o=>o.p.name+' '+Math.round(o.d.H)+' mm').join(', ')+'. Max '+pl.maxH+' mm with '+({egg:'egg foam',pk:'pockets',pko:'pockets',empty:'an empty lid'}[NFC.lid])+' in the lid.</span>');}
   else if(NFC.base==='cnc'&&S.parts.some(p=>(p.side||'base')==='lid'))L.push('<span class="nfbad">Some parts are in the lid foam. The Hybrid 330 has no CNC lid foam.</span>');
-  else if(NFC.base==='empty')L.push('Empty case: inside '+C.inside+' · base '+C.base+' mm · lid '+C.lid+' mm.');
+  else if(NFC.base==='empty'){let pl=NFC.plan;if(!pl)try{pl=NFC.plan=nfDivPlan(S.foam,true);}catch(e){pl=null;}
+    L.push(pl&&pl.ok?'✓ Empty base: the parts lie loose on the floor. Inside '+C.inside+' · base '+C.base+' mm · lid '+C.lid+' mm.':'<span class="nfbad">✗ The parts do not fit on the floor ('+C.divL+' × '+C.divW+' mm).</span>');
+    if(pl&&pl.tall.length)L.push('<span class="nfbad">✗ Too tall: '+pl.tall.map(o=>o.p.name+' '+Math.round(o.d.H)+' mm').join(', ')+'. Max '+pl.maxH+' mm.</span>');}
   cat.innerHTML=L.join('<br>');{const t=q('#nfTurn');if(t&&NFC.base!=='cnc')t.disabled=true;}}
 document.addEventListener('change',e=>{const t=e.target;if(t.id!=='nfCfgB'&&t.id!=='nfCfgL')return;if(t.id==='nfCfgB')NFC.base=t.value;else NFC.lid=t.value;
   try{localStorage.setItem('fa_cfg_B30',JSON.stringify({base:NFC.base,lid:NFC.lid}));}catch(x){}NFC.plan=null;
