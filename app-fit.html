@@ -10681,7 +10681,7 @@ function lidInner(){const lp=S.parts.filter(p=>(p.side||'base')==='lid');if(!lp.
 /* ===== real STA-300 case models in the 3D view (A1.22) ===== */
 const CASE3D={B30:{file:'case-A30',floor:-85.5,lidTop:41.1,hy:-0.5,hz:-124},B11:{file:'case-A11',floor:-50.5,lidTop:29,hy:0.2,hz:-65},B15:{file:'case-A15',floor:-50.5,lidTop:31,hy:1.3,hz:-89.5},B20:{file:'case-A20',floor:-60,lidTop:31,hy:0.5,hz:-109.5},B35:{file:'case-A35',floor:-55,lidTop:62,hy:12.2,hz:-138.3},B40:{file:'case-A40',floor:5,lidTop:145,hy:103.1,hz:-168},B50:{file:'case-A50',floor:-93.5,lidTop:60.5,hy:18.3,hz:-176.9}};const _c3={};
 function c3Load(id){const d=CASE3D[id];if(!d)return null;if(_c3[id])return _c3[id].ready?_c3[id]:null;_c3[id]={ready:false};
- Promise.all([fetch(d.file+'.json?r=6').then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}),fetch(d.file+'.bin?r=6').then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer();})]).then(([info,buf])=>{
+ _c3[id].p=Promise.all([fetch(d.file+'.json?r=6').then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}),fetch(d.file+'.bin?r=6').then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer();})]).then(([info,buf])=>{
   const geo=m=>{const n=m.count,q=new Uint16Array(buf,m.pos,n*3),sn=new Int8Array(buf,m.nrm,n*3),p=new Float32Array(n*3),nn=new Float32Array(n*3);
    for(let i=0;i<n*3;i++){const k=i%3;p[i]=m.lo[k]+q[i]/65535*(m.hi[k]-m.lo[k]);nn[i]=sn[i]/127;}
    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(nn,3));return g;};
@@ -10717,10 +10717,17 @@ function c3Ring(s,hx,hz,r){s.moveTo(-hx+r,-hz);s.lineTo(hx-r,-hz);s.quadraticCur
 function c3Band(mesh,id,y0,y1){const b=C3BIND[id];if(!b)return;const o=0.9,t=2.2,hx=b[0]+o,hz=b[1]+o,r=b[3]+o,S0=c3Ring(new THREE.Shape(),hx,hz,r);S0.holes.push(c3Ring(new THREE.Path(),hx-t,hz-t,Math.max(2,r-t)));
  const m=new THREE.Mesh(new THREE.ExtrudeGeometry(S0,{depth:y1-y0,bevelEnabled:false,curveSegments:10}),T3.bindMat||(T3.bindMat=new THREE.MeshLambertMaterial({color:0x1c1a19,side:THREE.DoubleSide})));
  m.rotation.x=Math.PI/2;m.position.set(0,y1,b[2]);m.userData.case3d=true;mesh.add(m);}
+/* while a case model is still loading, say so on the 3D view */
+function c3Busy(id){try{const cv=T3.r&&T3.r.domElement,host=cv&&cv.parentElement;if(!host)return;let el=host.querySelector('.c3busy');
+ if(!id){if(el)el.remove();return;}if(!el){el=document.createElement('div');el.className='c3busy';el.setAttribute('role','status');
+  el.style.cssText='position:absolute;left:50%;top:12px;transform:translateX(-50%);background:rgba(41,37,36,.88);color:#fff;font:600 13px Poppins,sans-serif;padding:7px 14px;border-radius:18px;z-index:5;pointer-events:none;display:flex;gap:8px;align-items:center';
+  if(getComputedStyle(host).position==='static')host.style.position='relative';host.appendChild(el);}
+ el.innerHTML='<span style="width:12px;height:12px;border:2px solid #fff;border-top-color:#F05325;border-radius:50%;display:inline-block;animation:c3spin .8s linear infinite"></span>Loading the '+id+' case model…';
+ if(!document.getElementById('c3spinCss')){const st=document.createElement('style');st.id='c3spinCss';st.textContent='@keyframes c3spin{to{transform:rotate(360deg)}}';document.head.appendChild(st);}}catch(e){}}
 function c3IsFoam(o){return o.isMesh&&o.material&&!o.material.isMeshPhongMaterial&&!o.userData.part&&!o.userData.case3d&&!o.userData.cfg&&!o.userData.org;}
 function c3PlainLid(f,H){const ch=CHAM[f.caseId]||{s:20,e:20},st=Math.max(2,Math.ceil(H/2.5)),g=new THREE.ExtrudeGeometry(rrShape(f.L,f.W,Math.min(f.R,40)),{depth:H,steps:st,bevelEnabled:false,curveSegments:10});
  c3Clamp(g,f);const grp=new THREE.Group();grp.add(new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:0x5c5753,side:THREE.DoubleSide})));return grp;}
-function nfCase3D(g,f,Hf,pivot){T3.zip=null;const d=CASE3D[f.caseId];if(!d||f.mode!=='sta')return;const c=c3Load(f.caseId);if(!c)return;
+function nfCase3D(g,f,Hf,pivot){T3.zip=null;const d=CASE3D[f.caseId];if(!d||f.mode!=='sta'){c3Busy(null);return;}const c=c3Load(f.caseId);c3Busy(c?null:f.caseId);if(!c)return;
  const mat=T3.caseMat||(T3.caseMat=new THREE.MeshStandardMaterial({color:0x8c8c8c,vertexColors:true,roughness:.8,metalness:0,side:THREE.DoubleSide}));{let r=g;while(r.parent)r=r.parent;if(!r.userData.c3hemi){r.userData.c3hemi=1;const h=new THREE.HemisphereLight(0xffffff,0x6f6a64,0.3);h.userData.keep=true;r.add(h);}}
  const place=(geo,grp,x,y,z)=>{const m=new THREE.Mesh(geo,mat);m.userData.keep=true;m.userData.case3d=true;m.rotation.x=Math.PI/2;m.position.set(x,y,z);grp.add(m);return m;};
  /* base foam: chamfered where it stands on the floor */
@@ -13106,7 +13113,7 @@ function nfGridPlan(it,C,G,T,IL,IW,X0,Y0,orient){const n=it.length,SL=C.shortL,R
     for(;;){/* evaluate */let ok=true;const need=cells.map(()=>({w:G,items:[]}));
       for(let i=0;i<n&&ok;i++){const ce=cells[as[i]],o=orient(it[i],ce.h<0?IW:RH);if(!o){ok=false;break;}need[as[i]].w+=o[0]+G;need[as[i]].items.push({o:it[i],w:o[0],h:o[1],rot:o[2]});}
       if(ok){const cw=[];for(let c=0;c<k;c++){const split=(sm>>c)&1;let w=0;cells.forEach((ce,ci)=>{if(ce.c===c)w=Math.max(w,need[ci].w);});if(split){if(w>SL+0.01)ok=false;w=SL;}cw.push(w);}
-        const tot=cw.reduce((a,b)=>a+b,0)+(k-1)*T;if(ok&&tot<=IL){let alone=0;need.forEach(q=>{if(q.items.length===1)alone++;});const used=need.filter(q=>q.items.length).length;
+        const tot=cw.reduce((a,b)=>a+b,0)+(k-1)*T;/* a short divider must sit between two walls / cross dividers: a split column only when the free columns take up the slack, or there is none */{let nfree=0;for(let c=0;c<k;c++)if(!((sm>>c)&1))nfree++;if(sm&&!nfree&&IL-tot>1.5)ok=false;}if(ok&&tot<=IL){let alone=0;need.forEach(q=>{if(q.items.length===1)alone++;});const used=need.filter(q=>q.items.length).length;
           const sc=alone*1000+(used===nc?50:0)-(k-1)*5-cells.filter(x=>x.h>=0).length;if(!best||sc>best.sc)best={sc,k,sm,cells,need:need.map(q=>({w:q.w,items:q.items.slice()})),cw,tot,alone};}}
       let i=0;while(i<n&&++as[i]>=nc){as[i]=0;i++;}if(i>=n)break;}}
   if(!best)return null;const r={ok:true,mode:'grid',place:[],divs:[],long:false,cross:best.k-1,shorts:0,alone:best.alone};
@@ -13205,6 +13212,10 @@ function nfCfg3D(g,f,Hf,off,top){if(!CAT[f.caseId])return;
     else (T3.partMeshes||[]).forEach(m=>m.visible=false);}
   if(NFC.lid==='egg')off.add(nfEgg(f,top));else if(NFC.lid==='pk'||NFC.lid==='pko'){const om=off.children.find(o=>o.userData&&o.userData.org);if(om)om.visible=true;else off.add(CAT[f.caseId].lidKind==='mesh'?nfMesh(f,top):nfPockets(f,NFC.lid==='pko',top));}}
 window.nfCfg3D=nfCfg3D;
+/* real case models: the best fit first (it is shown), then the others in the background, most relevant first (cases that fit, nearest size first, then the rest) */
+function nfPrefetch(){const b=bestId();if(!b||NF.pre)return;NF.pre=1;const ids=sizeOrder().map(c=>c.id).filter(id=>CAT[id]),bi=ids.indexOf(b),rank=id=>(stat(id)==='no'?1000:0)+Math.abs(ids.indexOf(id)-bi)*2+(ids.indexOf(id)<bi?1:0);
+  const q=[b].concat(ids.filter(id=>id!==b).sort((x,y)=>rank(x)-rank(y)));
+  (async()=>{for(const id of q){try{c3Load(id);const e=_c3[id];if(e&&e.p)await e.p;}catch(e){}await new Promise(r=>setTimeout(r,250));}})();}
 function nfCatLine(id){const C=CAT[id];const b=NFC.base,l=NFC.lid,mdl=b==='div'?C.m[2]:b==='pf'?C.m[1]:(l==='pk'||l==='pko')?C.m[2]:l==='egg'?C.m[1]:C.m[0];
   let t='<b>'+C.title+'</b> · Buy: <b>STA-300-'+mdl+'</b> '+C.models[mdl];
   if(b==='cnc')t+='<br>Make: <b>custom CNC base foam</b> (ask for a quote)'+(mdl===C.m[1]?', it replaces the bottom foam':mdl===C.m[2]?', the dividers are not used':'');
@@ -13251,7 +13262,7 @@ function render(){
   w.className=ss;w.innerHTML=lines.join('<br>');
   document.body.classList.toggle('nfred',ss==='no'&&!realRed);document.body.classList.toggle('nfreal',!!realRed);document.body.classList.toggle('nfhas',!!rec||!!realRed);q('#nfAl').style.display=rec?'':'none';if(!rec&&realRed)w.innerHTML+='<br><span style="color:#6b645d">No STA-300 case fits. Send to Shell-Case for a custom foam.</span>';if(ss==='no'&&!realRed)requestAnimationFrame(()=>drawOver(sel));
   const shown=NF.shown;{const e=shown&&S.ladder&&S.ladder.find(x=>x.c.id===shown),n=e&&e.options?Math.min(3,e.options.length):0,sg=q('#nfAl .nfseg');if(NF.align!=='auto'&&!(+NF.align<n))NF.align='auto';sg.innerHTML='<button data-al="auto">Auto</button>'+Array.from({length:n},(_,i)=>'<button data-al="'+i+'">'+(i+1)+'</button>').join('');sg.querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b.dataset.al===String(NF.align));b.disabled=!shown||!!NF.redFor;});}
-  q('#nfLid').textContent=nfLidLab(S.lidAng||0);q('#nfTurn').disabled=!(shown||NF.redFor);try{nfCfgUI();}catch(e){console.error(e);}
+  q('#nfLid').textContent=nfLidLab(S.lidAng||0);q('#nfTurn').disabled=!(shown||NF.redFor);try{nfCfgUI();}catch(e){console.error(e);}try{nfPrefetch();}catch(e){}
   requestAnimationFrame(nfLayout);}
 window.__startFit=function(){document.body.classList.add('fitmode');NF.lock=true;document.body.classList.add('nftop');q('#nf3d').onclick=()=>{if(NF.lock)nfUnlock();else window.nfLockTop();};const sp=document.getElementById('fitSplash');if(sp)sp.remove();const nb=q('#btnNext');if(nb&&nb.parentElement)nb.parentElement.classList.add('fithide');
   S.parts.forEach(p=>{if(!p.fitSide)p.fitSide='auto';});
