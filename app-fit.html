@@ -9488,7 +9488,7 @@ function init3D(){
 function pick3D(e){if(!T3.ready)return null;const r=T3.r.domElement.getBoundingClientRect();T3.ray.setFromCamera({x:((e.clientX-r.left)/r.width)*2-1,y:-((e.clientY-r.top)/r.height)*2+1},T3.cam);
   const ms=T3.group.children.filter(o=>o.userData.part),h=T3.ray.intersectObjects(ms,false);return h.length?h[0].object.userData.part:null;}
 function resize3D(){if(!T3.ready)return;const h=$('#v3'),w=h.clientWidth,hh=h.clientHeight;if(w<10||hh<10)return;T3.r.setSize(w,hh);T3.cam.aspect=w/hh;T3.cam.updateProjectionMatrix();camUpdate();}
-function camUpdate(){if(!T3.ready)return;if(T3.zip)T3.zip.visible=(S.lidAng||0)<1;{const fr=Math.max(8000,T3.dist*4),nr=Math.max(1,T3.dist/400);if(T3.cam.far!==fr||T3.cam.near!==nr){T3.cam.far=fr;T3.cam.near=nr;T3.cam.updateProjectionMatrix();}}const c=Math.cos(T3.el);T3.cam.position.set(T3.t.x+T3.dist*c*Math.cos(T3.az),T3.t.y+T3.dist*c*Math.sin(T3.az),T3.t.z+T3.dist*Math.sin(T3.el));T3.cam.lookAt(T3.t);T3.r.render(T3.scene,T3.cam);drawCube();}
+function camUpdate(){if(!T3.ready)return;try{if(window.nfFlapSync)nfFlapSync();}catch(e){}if(T3.zip)T3.zip.visible=(S.lidAng||0)<1;{const fr=Math.max(8000,T3.dist*4),nr=Math.max(1,T3.dist/400);if(T3.cam.far!==fr||T3.cam.near!==nr){T3.cam.far=fr;T3.cam.near=nr;T3.cam.updateProjectionMatrix();}}const c=Math.cos(T3.el);T3.cam.position.set(T3.t.x+T3.dist*c*Math.cos(T3.az),T3.t.y+T3.dist*c*Math.sin(T3.az),T3.t.z+T3.dist*Math.sin(T3.el));T3.cam.lookAt(T3.t);T3.r.render(T3.scene,T3.cam);drawCube();}
 function rrShape(L,W,R){const s=new THREE.Shape();R=Math.min(R,L/2,W/2);s.moveTo(R,0);s.lineTo(L-R,0);s.absarc(L-R,R,R,-Math.PI/2,0,false);s.lineTo(L,W-R);s.absarc(L-R,W-R,R,0,Math.PI/2,false);s.lineTo(R,W);s.absarc(R,W-R,R,Math.PI/2,Math.PI,false);s.lineTo(0,R);s.absarc(R,R,R,Math.PI,1.5*Math.PI,false);return s;}
 function partMesh(p,c,R,tint,opacity){if(!c.geo){c.geo=new THREE.BufferGeometry();c.geo.setAttribute('position',new THREE.BufferAttribute(c.o.pos,3));c.geo.computeVertexNormals();}
   const m=new THREE.Mesh(c.geo,new THREE.MeshPhongMaterial({color:tint||p.color,side:THREE.DoubleSide,shininess:30,transparent:opacity<1,opacity:opacity||1}));m.userData.keep=true;return m;}
@@ -13102,12 +13102,15 @@ function nfPockets(f,open,top){const g=new THREE.Group(),mat=c=>new THREE.MeshLa
   sh(g,nfRR(314,142,30),f.L/2,-75,D,0x6d6863);sh(g,nfRR(1.5,138,0),f.L/2,-75,D-0.3,0x2f2c2b);sh(g,nfRR(312,6,3),f.L/2,-143,D-0.3,0x2f2c2b);
   for(const sx of [-79,79])sh(g,nfRR(146,2,1),f.L/2+sx,-128,D-0.4,0x2f2c2b);
   const h=new THREE.Group();h.position.set(f.L/2,-f.W+7,D-1);sh(h,nfRR(314,218,32),0,109,0,0x77716b);sh(h,nfRR(300,5,2.5),0,4,-0.3,0x2f2c2b);
-  h.rotation.x=open?-155*Math.PI/180:0;g.add(h);g.userData.cfg=true;return g;}
+  h.userData.open=!!open;window.__nfFlap=h;nfFlapSync();g.add(h);g.userData.cfg=true;return g;}
+/* the flap follows the lid: it can only be open while the lid is open; closing the lid always closes it */
+function nfFlapSync(){const h=window.__nfFlap;if(!h)return;const a=(typeof S!=='undefined'&&S.lidAng)||0,k=h.userData.open?Math.min(1,Math.max(0,(a-60)/50)):0;h.rotation.x=-155*Math.PI/180*k;}
+window.nfFlapSync=nfFlapSync;
 /* a divider like STA-300-312 / 313: 8 mm wall, top binding, a Velcro T-tab at each end (40 mm wide) that holds it to the wall or the long divider */
 function nfDivider(r,C){const grp=new THREE.Group(),along=(r[2]-r[0])>=(r[3]-r[1]),len=along?r[2]-r[0]:r[3]-r[1],cx=(r[0]+r[2])/2,cy=(r[1]+r[3])/2,H=C.divH,T=C.divT,z0=C.floorZ,
     M=c=>new THREE.MeshLambertMaterial({color:c}),box=(a,b,h,x,y,z,c)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(along?a:b,along?b:a,h),M(c));m.position.set(along?cx+x:cx+y,along?cy+y:cy+x,z);grp.add(m);};
   const tab=2.5,wl=len-2*tab,bh=13;
-  box(wl,T,H-bh,0,0,z0+(H-bh)/2,0x7a746e);box(wl,2.5,bh,0,0,z0+H-bh/2,0x3a3735);box(wl,T+1,2,0,0,z0+H-bh,0x3a3735);
+  box(wl,T,H,0,0,z0+H/2,0x7a746e);
   for(const e of [-1,1]){box(tab,40.5,H-16,e*(len/2-tab/2),0,z0+(H-16)/2+4,0x55504b);box(tab+0.4,30,H-30,e*(len/2-tab/2),0,z0+(H-30)/2+11,0x3f3b38);}
   grp.userData.case3d=true;grp.traverse(o=>{o.userData.case3d=true;});return grp;}
 function nfCfg3D(g,f,Hf,off,top){if(!CAT[f.caseId])return;
