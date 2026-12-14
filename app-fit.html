@@ -10701,7 +10701,7 @@ const C3IN={B30:[167,116],B11:[103,62],B15:[120,85],B20:[133,104],B35:[193,141],
 function c3Paint(G,d,info,id){const In=C3IN[id]||[1e9,1e9],py=info.lid?info.lid.lo[1]:0,cO=new THREE.Color(0x5d5a57),cI=new THREE.Color(0x9e9992),cB=new THREE.Color(0x24211f),band=7;
  for(const k of ['base','lid','zip']){const g=G[k];if(!g)continue;const p=g.attributes.position.array,c=new Float32Array(p.length);
   const nn=g.attributes.normal.array;for(let i=0;i<p.length;i+=9){const x=(p[i]+p[i+3]+p[i+6])/3,y=(p[i+1]+p[i+4]+p[i+7])/3,z=(p[i+2]+p[i+5]+p[i+8])/3,nx=nn[i],ny=nn[i+1],nz=nn[i+2];
-   const inb=Math.abs(x)<In[0]+2.5&&Math.abs(z)<In[1]+2.5,hin=(nx*x/In[0]+nz*z/In[1])<-0.15,inner=inb&&(k==='base'?y>d.floor-1.5&&(ny>0.5||hin):y<d.lidTop+1.5&&(ny<-0.5||hin));
+   const inb=Math.abs(x)<In[0]+2.5&&Math.abs(z)<In[1]+2.5,hin=(nx*x/In[0]+nz*z/In[1])<-0.15,inner0=inb&&(k==='base'?y>d.floor-1.5&&(ny>0.5||hin):y<d.lidTop+1.5&&(ny<-0.5||hin));let inner=inner0;/* real inner wall: everything on or inside the measured wall is the light grey inside, the rest is the outside */const P3=C3PROF[id];if(P3&&k!=='zip'){const ys=k==='base'?P3.yb:P3.yl,rows=k==='base'?P3.b:P3.l;let ri=0;while(ri<ys.length-1&&y>ys[ri])ri++;const dz=z-rows[ri][0],w=c3WallR(rows,ys,y,Math.atan2(dz,x));if(w!==Infinity&&w>5)inner=Math.hypot(x,dz)<=w+1.4&&(k==='base'?(ny>0.05||y>ys[0]-0.5):(ny<-0.05||y<ys[ys.length-1]+0.5));/* the inner walls lean in (draft): facing up in the base / down in the lid, between the floor and the rim, is always inside */if(k==='base'?(ny>0.05&&y>ys[0]-1.5&&y<ys[ys.length-1]+0.5&&Math.hypot(x,dz)<=w+4):(ny<-0.05&&y>ys[0]-0.5))inner=true;}
    const bind=false&&Math.abs(y-py)<5&&Math.abs(ny)<0.6&&(Math.abs(x)>In[0]||Math.abs(z)>In[1]),col=inner?cI:bind?cB:cO;for(let j=0;j<9;j+=3){c[i+j]=col.r;c[i+j+1]=col.g;c[i+j+2]=col.b;}}
   g.setAttribute('color',new THREE.BufferAttribute(c,3));}}
 /* Shell-Case badge on the lid logo plate (white logo, orange quarter, on the dark plate): [x, z, top y, along z] in the model frame */
@@ -10730,15 +10730,30 @@ function c3WallR(rows,ys,y,a){let i=0;while(i<ys.length-2&&y>ys[i+1])i++;const t
  const k=((a*180/Math.PI)%360+360)%360/5,k0=Math.floor(k)%72,k1=(k0+1)%72,fk=k-Math.floor(k);
  const at=r=>{const v0=r[1+k0],v1=r[1+k1];if(!v0||!v1)return Infinity;return (v0+(v1-v0)*fk)/2;};const r0=rows[i],r1=rows[Math.min(i+1,rows.length-1)];const w0=at(r0),w1=at(r1);return Math.min(w0,w1)===Infinity?Infinity:w0+(w1-w0)*t;}
 function c3Chain(o,anc){o.updateMatrix();const M=o.matrix.clone();let p=o.parent;while(p&&p!==anc){p.updateMatrix();M.premultiply(p.matrix);p=p.parent;}return M;}
-/* foam that is bigger than the case at the corners / radii is pressed in to the real inner wall (the foam keeps its sizes, it just does not show through the case) */
+/* foam that is bigger than the case at the corners / radii is trimmed per pixel at the real inner wall (the foam keeps its sizes, it just does not show through the case) */
+const _c3tex={};
+function c3ProfTex(id,k,ys,rows){const key=id+k;if(_c3tex[key])return _c3tex[key];const n=rows.length,d=new Uint8Array(73*n*4);
+ for(let r=0;r<n;r++)for(let c=0;c<73;c++){const v=c?Math.max(0,Math.round(rows[r][c]||0)):Math.round((rows[r][0]+1000)*10),o=(r*73+c)*4;d[o]=v&255;d[o+1]=(v>>8)&255;d[o+3]=255;}
+ const t=new THREE.DataTexture(d,73,n,THREE.RGBAFormat);t.magFilter=t.minFilter=THREE.NearestFilter;t.needsUpdate=true;const Y=new Array(32).fill(1e5);ys.forEach((y,i)=>Y[i]=y);return _c3tex[key]={t,Y,n};}
+const C3VS="uniform mat4 uMo;varying vec3 vC;\n",C3VB="\n#ifdef USE_INSTANCING\nvC=(uMo*instanceMatrix*vec4(transformed,1.0)).xyz;\n#else\nvC=(uMo*vec4(transformed,1.0)).xyz;\n#endif\n";
+const C3FS="uniform sampler2D uPT;uniform float uYs[32];uniform float uN;varying vec3 vC;\n"+
+ "float c3d(float c,float r){vec4 t=texture2D(uPT,vec2((c+0.5)/73.0,(r+0.5)/uN));return floor(t.r*255.0+0.5)+floor(t.g*255.0+0.5)*256.0;}\n"+
+ "float c3w(float r,float k){float k0=floor(k);float f=k-k0;float k1=mod(k0+1.0,72.0);float a=c3d(1.0+k0,r);float b=c3d(1.0+k1,r);if(a<0.5||b<0.5)return 1e9;return mix(a,b,f)*0.5;}\n";
+const C3FB="{float r=0.0;float y0=uYs[0];float y1=uYs[1];for(int j=0;j<30;j++){if(float(j)<uN-2.0&&vC.y>uYs[j+1]){r=float(j+1);y0=uYs[j+1];y1=uYs[j+2];}}\n"+
+ "float t=clamp((vC.y-y0)/max(y1-y0,0.001),0.0,1.0);float zc=c3d(0.0,r)/10.0-1000.0;float dx=vC.x;float dz=vC.z-zc;float rad=length(vec2(dx,dz));\n"+
+ "float k=mod(degrees(atan(dz,dx))+360.0,360.0)/5.0;if(k>=72.0)k-=72.0;float w0=c3w(r,k);float w1=c3w(min(r+1.0,uN-1.0),k);\n"+
+ "if(rad>1.0&&w0<1e8&&w1<1e8){float w=mix(w0,w1,t);if(w>5.0&&rad>w-0.6)discard;}}\n";
+function c3TrimMat(m,U){let nm;if(m.isMeshLambertMaterial){nm=new THREE.MeshPhongMaterial({color:m.color,map:m.map,side:m.side,transparent:m.transparent,opacity:m.opacity,emissive:m.emissive,specular:0x000000,shininess:0,polygonOffset:m.polygonOffset,polygonOffsetFactor:m.polygonOffsetFactor,polygonOffsetUnits:m.polygonOffsetUnits,depthWrite:m.depthWrite,vertexColors:m.vertexColors});}else nm=m.clone();
+ nm.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);sh.vertexShader=C3VS+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>'+C3VB);sh.fragmentShader=C3FS+sh.fragmentShader.replace(/void main\(\)\s*\{/,m0=>m0+C3FB);};nm.customProgramCacheKey=()=>'c3trim';return nm;}
 function c3FitFoam(g,off,id){const P=C3PROF[id];if(!P)return;
  for(const [grp,k,ys,rows] of [[g,'base',P.yb,P.b],[off,'lid',P.yl,P.l]]){if(!grp)continue;const cm=grp.children.find(o=>o.userData&&o.userData.c3k===k);if(!cm)continue;
-  const Mc=c3Chain(cm,grp),Mi=Mc.clone().invert(),v=new THREE.Vector3(),zc=y=>{let i=0;while(i<ys.length-1&&y>ys[i])i++;return rows[i][0];};
+  const Mc=c3Chain(cm,grp),Mi=Mc.clone().invert(),v=new THREE.Vector3(),T=c3ProfTex(id,k,ys,rows),rim=ys[ys.length-1]+1;
   grp.traverse(o=>{if(k==='base'&&off){let q=o;while(q&&q!==grp){if(q===off)return;q=q.parent;}}if(!o.isMesh||!o.geometry||o===cm||o.userData.case3d||o.userData.part||o.userData.org||(o.parent&&o.parent.userData&&o.parent.userData.case3d))return;
-   const M=Mi.clone().multiply(c3Chain(o,grp)),Mb=M.clone().invert(),pa=o.geometry.attributes.position;if(!pa)return;let geo=o.geometry,a=pa.array,n=0;
-   for(let i=0;i<a.length;i+=3){v.set(a[i],a[i+1],a[i+2]).applyMatrix4(M);const c=zc(v.y),dx=v.x,dz=v.z-c,rad=Math.hypot(dx,dz);const w=rad<1?1e9:c3WallR(rows,ys,v.y,Math.atan2(dz,dx))-0.8,top=k==='base'&&v.y>ys[ys.length-1]+1;
-    if((rad>w&&w>5)||top){if(!n&&!o.userData.c3own){geo=o.geometry=o.geometry.clone();o.userData.c3own=true;a=geo.attributes.position.array;}if(rad>w&&w>5){const s=w/rad;v.x=dx*s;v.z=c+dz*s;}if(top)v.y=ys[ys.length-1]+1;v.applyMatrix4(Mb);a[i]=v.x;a[i+1]=v.y;a[i+2]=v.z;n++;}}
-   if(n){geo.attributes.position.needsUpdate=true;geo.computeVertexNormals();geo.computeBoundingSphere();}});}}
+   const M=Mi.clone().multiply(c3Chain(o,grp)),Mb=M.clone().invert(),pa=o.geometry.attributes.position;if(!pa)return;
+   if(k==='base'){let geo=o.geometry,a=pa.array,n=0;for(let i=0;i<a.length;i+=3){v.set(a[i],a[i+1],a[i+2]).applyMatrix4(M);if(v.y>rim){if(!n&&!o.userData.c3own){geo=o.geometry=o.geometry.clone();o.userData.c3own=true;a=geo.attributes.position.array;}v.y=rim;v.applyMatrix4(Mb);a[i]=v.x;a[i+1]=v.y;a[i+2]=v.z;n++;}}
+    if(n){geo.attributes.position.needsUpdate=true;geo.computeVertexNormals();geo.computeBoundingSphere();}}
+   if(o.userData.c3trim)return;o.userData.c3trim=true;const U={uMo:{value:M},uPT:{value:T.t},uYs:{value:T.Y},uN:{value:T.n}};
+   o.material=Array.isArray(o.material)?o.material.map(m=>c3TrimMat(m,U)):c3TrimMat(o.material,U);});}}
 function c3IsFoam(o){return o.isMesh&&o.material&&!o.material.isMeshPhongMaterial&&!o.userData.part&&!o.userData.case3d&&!o.userData.cfg&&!o.userData.org;}
 function c3PlainLid(f,H){const ch=CHAM[f.caseId]||{s:20,e:20},st=Math.max(2,Math.ceil(H/2.5)),g=new THREE.ExtrudeGeometry(rrShape(f.L,f.W,Math.min(f.R,40)),{depth:H,steps:st,bevelEnabled:false,curveSegments:10});
  c3Clamp(g,f);const grp=new THREE.Group();grp.add(new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:0x5c5753,side:THREE.DoubleSide})));return grp;}
