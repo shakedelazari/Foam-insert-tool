@@ -12709,7 +12709,12 @@ body.fitmode #nfTop{display:flex}
 .nfnav button{height:34px;padding:0 12px;border:2px solid #292524;border-radius:10px;background:#fff;color:#292524;font:600 13px Poppins,Arial,sans-serif;cursor:pointer}
 #nfH{font:700 34px/1 Antonio,'Arial Narrow',Arial,sans-serif;text-transform:uppercase;margin:0}
 #nfBot{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#F1EEE5;padding:10px 16px calc(env(safe-area-inset-bottom) + 10px);display:none;flex-direction:column;gap:9px;font-family:Poppins,Arial,sans-serif;color:#292524}
-body.fitmode #nfBot{display:flex}
+body.fitmode #nfBot{display:flex;max-height:44vh;overflow-y:auto;overscroll-behavior:contain}
+#nfFull{position:absolute;right:10px;bottom:62px;z-index:6;display:none;height:40px;padding:0 12px;border:2px solid #292524;border-radius:12px;background:#fff;color:#292524;font:600 13px Poppins,Arial,sans-serif;align-items:center;gap:6px;cursor:pointer}
+body.fitmode.nfhas:not(.nfred) #nfFull{display:flex}
+body.fitmode.nffull #nfBot,body.fitmode.nffull #nfTop{display:none!important}
+body.fitmode.nffull #layout{top:calc(env(safe-area-inset-top) + 8px)!important;bottom:calc(env(safe-area-inset-bottom) + 8px)!important;left:8px!important;right:8px!important;z-index:29}
+body.fitmode.nffull #nfFull{bottom:auto;top:84px;right:10px}
 .nfchips{display:flex;gap:4px}
 .nfchip{flex:1;min-width:0;height:48px;border-radius:8px;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font:600 11px Poppins,Arial,sans-serif;color:#fff;padding:0;cursor:pointer}
 .nfchip span{font-size:10px;letter-spacing:.3px}
@@ -12812,7 +12817,7 @@ html[data-theme=dark] .tmSide button+button{border-left-color:#EDE8DD}html[data-
 html[data-theme=dark] .tmAng{background:#2b2826;color:#EDE8DD}html[data-theme=dark] .tmAng small{color:#aaa196}
 body.fitmode #rotBar,body.fitmode #ctxMenu,body.fitmode #checksList{display:none!important}.nfdot{position:absolute;right:3px;top:3px;width:9px;height:9px;border-radius:50%;background:#FFD54A;border:1.5px solid #fff}body.nfreal #nfWhy{max-height:6.2em;overflow-y:auto}#nfWhy u{cursor:pointer;font-weight:700}#rsOver{position:fixed;inset:0;z-index:60;background:rgba(41,37,36,.35);display:none;align-items:flex-end}#rsOver.on{display:flex}.rsSheet{width:100%;background:#fff;border-radius:22px 22px 0 0;padding:16px 18px calc(env(safe-area-inset-bottom) + 16px);display:flex;flex-direction:column;gap:10px;font-family:Poppins,sans-serif;color:#292524;box-sizing:border-box}.rsSheet h4{margin:0;font:700 22px Antonio,sans-serif;text-transform:uppercase}.rsSheet p{margin:0;font-size:13px;line-height:1.4;color:#57504a}.rsStep{display:flex;gap:8px}.rsStep button{width:48px;height:48px;border:2px solid #292524;border-radius:12px;background:#fff;font:700 22px Poppins,sans-serif;color:#292524}#rsV{flex:1;height:48px;border:2px solid #F05325;border-radius:12px;display:grid;place-items:center;font:700 18px Poppins,sans-serif}#rsApply{height:50px;border:0;border-radius:12px;background:#2E7D32;color:#fff;font:600 16px Poppins,sans-serif}#rsCancel{height:32px;border:0;background:none;text-decoration:underline;font:600 14px Poppins,sans-serif;color:inherit}html[data-theme=dark] .rsSheet{background:#2b2826;color:#EDE8DD}html[data-theme=dark] .rsSheet p{color:#aaa196}html[data-theme=dark] .rsStep button{background:#1d1b1a;color:#EDE8DD;border-color:#EDE8DD}
 .nfchip.best{background:#2E7D32;color:#fff}
-.nfcfg{display:flex;gap:8px}.nfcfg label{flex:1;display:flex;align-items:center;gap:6px;font:700 13px Poppins,sans-serif}.nfcfg select{flex:1;min-width:0;height:36px;border:2px solid #292524;border-radius:10px;background:#fff;color:#292524;font:600 13px Poppins,sans-serif;padding:0 6px}#nfCat{font:12px/1.4 Poppins,sans-serif;color:#57504a}#nfCat .nfbad{color:#B3261E;font-weight:600}body.nfnocnc #nfAl{display:none!important}html[data-theme=dark] .nfcfg select{background:#2b2826;color:#EDE8DD;border-color:#EDE8DD}html[data-theme=dark] #nfCat{color:#aaa196}
+.nfcfg{display:flex;gap:8px}.nfcfg label{flex:1;min-width:0;display:flex;align-items:center;gap:6px;font:700 13px Poppins,sans-serif}.nfcfg select{flex:1;min-width:0;height:36px;border:2px solid #292524;border-radius:10px;background:#fff;color:#292524;font:600 13px Poppins,sans-serif;padding:0 6px}#nfCat{font:12px/1.4 Poppins,sans-serif;color:#57504a}#nfCat .nfbad{color:#B3261E;font-weight:600}body.nfnocnc #nfAl{display:none!important}html[data-theme=dark] .nfcfg select{background:#2b2826;color:#EDE8DD;border-color:#EDE8DD}html[data-theme=dark] #nfCat{color:#aaa196}
 .nfchips.few .nfchip:not(.best):not(.sel):not(.more){display:none}
 .nfchips.few .nfchip.best{flex:2.2}
 .nfchips.few .nfchip.sel::after{display:none}
@@ -12995,15 +13000,18 @@ function nfUnlock(){NF.lock=false;document.body.classList.remove('nftop');const 
 function nfLockSetup(){if(typeof T3==='undefined'||!T3.ready||T3._lock)return;T3._lock=true;const el=T3.r.domElement,pts=new Set();el.addEventListener('pointerdown',e=>pts.add(e.pointerId),{capture:true});const up=e=>pts.delete(e.pointerId);el.addEventListener('pointerup',up,{capture:true});el.addEventListener('pointercancel',up,{capture:true});el.addEventListener('pointermove',e=>{if(NF.lock&&pts.size<2)e.stopImmediatePropagation();},{capture:true});}
 function nfLidLab(a){return a<50?'Open lid':a<150?'Open flat':'Close lid';}
 function nfLidFrame(a){try{frontTilt();if(a>=150&&typeof T3!=='undefined'&&T3.ready){const f=S.foam;T3.t.y=f.W;T3.dist*=1.4;camUpdate();}}catch(e){}}
-function nfLayout(){const t=q('#nfTop'),b=q('#nfBot');if(!t||!b)return;document.documentElement.style.setProperty('--nft',(t.offsetHeight+6)+'px');document.documentElement.style.setProperty('--nfb',(b.offsetHeight+8)+'px');}
+function nfFullToggle(on){const b=document.body;on=on===undefined?!b.classList.contains('nffull'):on;b.classList.toggle('nffull',on);const t=q('#nfFull');if(t)t.innerHTML=on?'&#x2715; Close':'&#x26F6; Full screen';
+ requestAnimationFrame(()=>{window.dispatchEvent(new Event('resize'));setTimeout(()=>{window.dispatchEvent(new Event('resize'));try{nfLayout();frontTilt();nfLidFrame(S.lidAng||0);camUpdate();}catch(e){}},120);});}
+window.nfFullToggle=nfFullToggle;
+function nfLayout(){{const L=q('#layout');if(L&&!q('#nfFull')){const bt=document.createElement('button');bt.id='nfFull';bt.type='button';bt.setAttribute('aria-label','Show the case full screen');bt.innerHTML='&#x26F6; Full screen';bt.onclick=()=>nfFullToggle();L.appendChild(bt);}}const t=q('#nfTop'),b=q('#nfBot');if(!t||!b)return;document.documentElement.style.setProperty('--nft',(t.offsetHeight+6)+'px');document.documentElement.style.setProperty('--nfb',(b.offsetHeight+8)+'px');}
 /* the case seen from the front, tilted, so the base and the open lid are both in view */
 function frontTilt(){if(typeof T3==='undefined'||!T3.ready)return;if(window.__NF&&window.__NF.lock&&window.nfTopView){window.nfTopView();return;}T3.az=-Math.PI/2;T3.el=0.55;try{const f=S.foam,hf=2*Math.atan(Math.tan(T3.cam.fov*Math.PI/360)*T3.cam.aspect),vf=T3.cam.fov*Math.PI/180;T3.t.set(f.L/2,f.W/2,(S.Hf||30)/2);{const k3=(typeof CASE3D!=='undefined'&&CASE3D[f.caseId])?1.25:1;T3.dist=k3*Math.max(f.L*1.5/(2*Math.tan(hf/2)),f.W*2.2/(2*Math.tan(vf/2)));}}catch(e){}camUpdate();}
 function zoomBy(k){if(document.body.classList.contains('nfred')&&OV.r){OV.dist=Math.max(80,Math.min(Math.max(5000,OV.dmax||0),OV.dist*k));ovRender();return;}if(typeof T3==='undefined'||!T3.ready)return;T3.dist=Math.max(60,Math.min(Math.max(4000,T3.dmax||0),T3.dist*k));camUpdate();}
 /* pinch with two fingers to zoom the 3D case */
-function pinchSetup(){if(typeof T3==='undefined'||!T3.ready||T3._pinch)return;T3._pinch=true;const el=T3.r.domElement,pts=new Map();let d0=0,dist0=0;
+function pinchSetup(){if(typeof T3==='undefined'||!T3.ready||T3._pinch)return;T3._pinch=true;const el=T3.r.domElement,pts=new Map();let d0=0,dist0=0,m0=null,t0=null;const mid=()=>{const a=[...pts.values()];return{x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2};};
   const dd=()=>{const a=[...pts.values()];return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);};
-  el.addEventListener('pointerdown',e=>{pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===2){d0=dd();dist0=T3.dist;e.stopImmediatePropagation();}},{capture:true});
-  el.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size>=2){e.stopImmediatePropagation();const d=dd();if(d0>10&&d>10){T3.dist=Math.max(60,Math.min(Math.max(4000,T3.dmax||0),dist0*d0/d));camUpdate();}}},{capture:true});
+  el.addEventListener('pointerdown',e=>{pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===2){d0=dd();dist0=T3.dist;m0=mid();t0=T3.t.clone();e.stopImmediatePropagation();}},{capture:true});
+  el.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size>=2){e.stopImmediatePropagation();const d=dd();if(d0>10&&d>10){T3.dist=Math.max(60,Math.min(Math.max(4000,T3.dmax||0),dist0*d0/d));if(m0&&t0){/* two fingers moving together pan the view */const m=mid(),h=el.clientHeight||400,k=2*T3.dist*Math.tan(T3.cam.fov*Math.PI/360)/h;T3.cam.updateMatrixWorld();const rx=new THREE.Vector3().setFromMatrixColumn(T3.cam.matrixWorld,0),uy=new THREE.Vector3().setFromMatrixColumn(T3.cam.matrixWorld,1);T3.t.copy(t0).addScaledVector(rx,-(m.x-m0.x)*k).addScaledVector(uy,(m.y-m0.y)*k);}camUpdate();}}},{capture:true});
   const end=e=>{pts.delete(e.pointerId);if(pts.size<2)d0=0;};el.addEventListener('pointerup',end,{capture:true});el.addEventListener('pointercancel',end,{capture:true});}
 /* a case that does not fit: draw it from the top with the parts laid in it; what sticks out is red */
 const OV={r:null,scene:null,cam:null,az:-Math.PI/2,el:0.62,dist:700,t:null,cs:null};
@@ -13202,14 +13210,14 @@ function nfCfg3D(g,f,Hf,off,top){if(!CAT[f.caseId])return;
   if(NFC.base!=='cnc')g.children.forEach(o=>{if(o.isMesh&&!o.userData.part&&!o.userData.case3d)o.visible=false;});
   if(NFC.base==='pf'){const C=CAT[f.caseId],pl=NFC.plan=nfPluckPlan(f);if(pl&&pl.ok)for(const q of pl.place){const m=(T3.partMeshes||[]).find(o=>o.userData.part===q.p);if(!m)continue;const d=q.d;m.rotation.z=q.rot?Math.PI/2:0;
       const mx=q.rot?-d.y1:d.x0,my=q.rot?d.x0:d.y0,z=C.floorZ+C.pf.b-d.z0;m.position.set(q.x-mx,q.y-my,z);m.userData.zFinal=z;if(pl.tall.some(t=>t.p===q.p)&&m.material&&m.material.color)m.material.color.set('#B3261E');}
-    else (T3.partMeshes||[]).forEach(m=>m.visible=false);g.add(nfPluck(f,C,pl));}
+    else (T3.partMeshes||[]).forEach(m=>{m.visible=true;if(m.material&&m.material.color)m.material.color.set('#B3261E');});g.add(nfPluck(f,C,pl));}
   if(NFC.base==='div'||NFC.base==='empty'){const pl=NFC.plan=nfDivPlan(f,NFC.base==='empty'),C=CAT[f.caseId];
     if(pl&&pl.ok){for(const q of pl.place){const m=(T3.partMeshes||[]).find(o=>o.userData.part===q.p);if(!m)continue;const d=q.d;m.rotation.z=q.rot?Math.PI/2:0;
         const mx=q.rot?-d.y1:d.x0,my=q.rot?d.x0:d.y0;m.position.set(q.x-mx,q.y-my,C.floorZ-d.z0);m.userData.zFinal=C.floorZ-d.z0;
         if(pl.tall.some(t=>t.p===q.p)&&m.material&&m.material.color)m.material.color.set('#B3261E');}
       /* B30 and up: the hand recess behind the handle pushes the front wall in ~15 mm, so a divider there ends at the recess */
       for(const r0 of pl.divs){const r=r0.slice();if(C.recess&&(r[3]-r[1])>(r[2]-r[0])&&r[1]<=f.W/2-C.divW/2+1&&Math.abs((r[0]+r[2])/2-f.L/2)<128)r[1]+=C.recess;g.add(nfDivider(r,C));}}
-    else (T3.partMeshes||[]).forEach(m=>m.visible=false);}
+    else (T3.partMeshes||[]).forEach(m=>{m.visible=true;if(m.material&&m.material.color)m.material.color.set('#B3261E');});}
   if(NFC.lid==='egg')off.add(nfEgg(f,top));else if(NFC.lid==='pk'||NFC.lid==='pko'){const om=off.children.find(o=>o.userData&&o.userData.org);if(om)om.visible=true;else off.add(CAT[f.caseId].lidKind==='mesh'?nfMesh(f,top):nfPockets(f,NFC.lid==='pko',top));}}
 window.nfCfg3D=nfCfg3D;
 /* real case models: the best fit first (it is shown), then the others in the background, most relevant first (cases that fit, nearest size first, then the rest) */
@@ -13224,7 +13232,7 @@ function nfCatLine(id){const C=CAT[id];const b=NFC.base,l=NFC.lid,mdl=b==='div'?
   if(b==='pf')t+='<br>Comes with foam kit STA-300-'+C.pf.code+': pluck foam '+C.pf.L+' × '+C.pf.W+' × '+C.pf.H+' mm (10 mm cubes) on a '+C.pf.b+' mm bottom foam'+(l==='egg'?' + egg foam in the lid':'');
   if(b==='pf'&&(l==='pk'||l==='pko'))t+='<br>Note: the '+C.models[C.m[1]]+' case has egg foam in the lid, not '+(C.lidLab||'pockets').toLowerCase();
   return t;}
-function nfCfgUI(){const row=q('#nfCfg'),cat=q('#nfCat');if(!row||!cat)return;const id=NF.shown,on=!!(id&&CAT[id]&&NF.sel===id&&stat(id)!=='no');
+function nfCfgUI(){const row=q('#nfCfg'),cat=q('#nfCat');if(!row||!cat)return;const rr=document.body.classList.contains('nfreal'),id=rr?NF.sel:NF.shown,on=!!(id&&CAT[id]&&NF.sel===id&&(stat(id)!=='no'||rr));
   row.style.display=cat.style.display=on?'':'none';document.body.classList.toggle('nfnocnc',on&&NFC.base!=='cnc');if(!on)return;
   const C=CAT[id],mesh=C.lidKind==='mesh';{const o1=q('#nfCfgL option[value="pk"]'),o2=q('#nfCfgL option[value="pko"]');if(o1)o1.textContent=mesh?(C.lidLab||'Mesh pocket'):'Pockets, flap closed';if(o2){o2.hidden=mesh;o2.disabled=mesh;}if(mesh&&NFC.lid==='pko')NFC.lid='pk';}
   {const lab=(sel,v,t)=>{const o=q(sel+' option[value="'+v+'"]');if(o)o.textContent=t;};
