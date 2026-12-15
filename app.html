@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta name="sc-build" content="20261215150334"><script>/* phones keep old copies: if a newer version is online, load it */(function(){try{var b="20261215150334",n="app.html",h0=location.href;if(!window.fetch)return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j[n]||j[n]===b)return;var k="sc-upd-"+n;if(sessionStorage.getItem(k)===j[n])return;sessionStorage.setItem(k,j[n]);var u=new URL(h0);u.searchParams.set("v",j[n]);location.replace(u.href);}).catch(function(){});}catch(e){}function lab(){try{if(document.getElementById("scVer"))return;var d=document.createElement("div");d.id="scVer";var t=b;d.textContent="Version "+t.slice(6,8)+"."+t.slice(4,6)+"."+t.slice(0,4)+" "+t.slice(8,10)+":"+t.slice(10,12);d.style.cssText="position:fixed;right:6px;bottom:2px;font:10px system-ui,sans-serif;color:#8a8178;opacity:.8;pointer-events:none;z-index:2147483000";document.body.appendChild(d);}catch(e){}}if(document.readyState==="complete")setTimeout(lab,1500);else addEventListener("load",function(){setTimeout(lab,1500);});})();</script>
+<head><meta name="sc-build" content="20261215151830"><script>/* phones keep old copies: if a newer version is online, load it */(function(){try{var b="20261215151830",n="app.html",h0=location.href;if(!window.fetch)return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j[n]||j[n]===b)return;var k="sc-upd-"+n;if(sessionStorage.getItem(k)===j[n])return;sessionStorage.setItem(k,j[n]);var u=new URL(h0);u.searchParams.set("v",j[n]);location.replace(u.href);}).catch(function(){});}catch(e){}function lab(){try{if(document.getElementById("scVer"))return;var d=document.createElement("div");d.id="scVer";var t=b;d.textContent="Version "+t.slice(6,8)+"."+t.slice(4,6)+"."+t.slice(0,4)+" "+t.slice(8,10)+":"+t.slice(10,12);d.style.cssText="position:fixed;right:6px;bottom:2px;font:10px system-ui,sans-serif;color:#8a8178;opacity:.8;pointer-events:none;z-index:2147483000";document.body.appendChild(d);}catch(e){}}if(document.readyState==="complete")setTimeout(lab,1500);else addEventListener("load",function(){setTimeout(lab,1500);});})();</script>
 <script>try{if(localStorage.getItem('fa_theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
@@ -1119,7 +1119,7 @@ ENTER.sLift=()=>{requestAnimationFrame(drawLift);if(LF.hint&&LF.sel>=0)lfHint();
 function lfHint(){const t0=performance.now();const step=now=>{if(!LF.hint||CURS!=='sLift'||LF.sel<0||LF.drag>=0){LF.demo=null;drawLift();return;}
   const ph=(now-t0)/1000;LF.demo=0.035*Math.sin(ph*2.4)*Math.min(1,ph*1.5);drawLift();requestAnimationFrame(step);};requestAnimationFrame(step);}
 FWD.sLift=()=>()=>liftDone();
-function liftDone(){const q=P.parts.find(x=>x.id===LF.id);if(!q)return back();LF.hint=false;q.notches=LF.slots.map((s,k)=>s.open?(s.w>SLOT_MIN+0.5?{slot:k,t:+s.t.toFixed(4),w:Math.round(s.w)}:{slot:k,t:+s.t.toFixed(4)}):null).filter(Boolean);q.lift=q.notches.length>0;saveAll();if(LIFT_BACK){LIFT_BACK=false;goFit();return;}back();}
+function liftDone(){const q=P.parts.find(x=>x.id===LF.id);if(!q)return back();LF.hint=false;q.notches=LF.slots.map((s,k)=>s.open?(s.w>SLOT_MIN+0.5?{slot:k,t:+s.t.toFixed(4),w:Math.round(s.w)}:{slot:k,t:+s.t.toFixed(4)}):null).filter(Boolean);q.lift=q.notches.length>0;delete q._nt;saveAll();if(LIFT_BACK){LIFT_BACK=false;fitBack().then(ok=>{if(!ok)goFit();});return;}back();}
 $('#lfDone').onclick=liftDone;
 $('#lfAdd').onclick=()=>{const q=P.parts.find(x=>x.id===LF.id);if(!q)return;const o=lfOrder(q),k=o.find(i=>!LF.slots[i].open);if(k==null){toast('Up to 4 notches.');return;}const s=LF.slots[k],t0=LF.slots[o[0]].home,near=t=>LF.slots.some(z=>z.open&&Math.min(Math.abs(z.t-t),1-Math.abs(z.t-t))<0.03);let t=t0,n=0;while(near(t)&&n<12){n++;t=(t0+0.06*n)%1;}s.open=true;s.t=t;s.w=SLOT_MIN;LF.sel=k;LF.hint=false;drawLift();};$('#lfCancel').onclick=()=>{LF.hint=false;if(LIFT_BACK){LIFT_BACK=false;goFit();return;}back();};
 $('#lfShape').onclick=e=>{const b=e.target.closest('button'),s=LF.slots[LF.sel];if(!b||!s||!s.open)return;if(b.dataset.sh==='round')s.w=SLOT_MIN;else if(s.w<=SLOT_MIN+0.5)s.w=Math.min(SLOT_MAX,SLOT_MIN+30);drawLift();};
@@ -1170,7 +1170,7 @@ function lfUpd(){const s=LF.slots[LF.sel],on=!!(s&&s.open),slot=on&&s.w>SLOT_MIN
     else{try{localStorage.setItem('fa_lift_hint','1');}catch(e){}}
     LF.drag=-1;LF.ghost=null;drawLift();};
   cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',()=>{LF.drag=-1;LF.ghost=null;drawLift();});})();
-function notchesOf(q){if(!q.lift||!q.notches||!q.notches.length)return undefined;return q.notches.map(n=>{const p=ringAt(q.ring,n.t);return n.w>SLOT_MIN+0.5?[r1(p.x),r1(p.y),NOTCH_R,r1(n.w/2),Math.round(slotAng(q.ring,n.t,n.w)*180/Math.PI)]:[r1(p.x),r1(p.y),NOTCH_R];});}
+function notchesOf(q){if((!q.notches||!q.notches.length)&&q._nt)return q._nt;if(!q.lift||!q.notches||!q.notches.length)return undefined;return q.notches.map(n=>{const p=ringAt(q.ring,n.t);return n.w>SLOT_MIN+0.5?[r1(p.x),r1(p.y),NOTCH_R,r1(n.w/2),Math.round(slotAng(q.ring,n.t,n.w)*180/Math.PI)]:[r1(p.x),r1(p.y),NOTCH_R];});}
 
 /* ---------- 9 Best fit: opens app-fit.html (the fit engine of the computer tool) ---------- */
 const b64u=u8=>{let s='';u8.forEach(b=>s+=String.fromCharCode(b));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');};
@@ -1181,7 +1181,7 @@ async function packLink(base,list,extra){const txt=new TextEncoder().encode(JSON
   if(window.CompressionStream){const cs=new CompressionStream('deflate-raw'),w=cs.writable.getWriter();w.write(txt);w.close();body=new Uint8Array(await new Response(cs.readable).arrayBuffer());tag='z.';}
   return base+'#phone='+tag+b64u(body)+(extra||'');}
 async function goFit(){const list=LAY().filter(q=>q.inCheck!==false);if(!list.length){toast('Turn on <b>In check</b> for at least one part.');return;}
-  saveAll();busy(true,'Opening the fit check… The first time can take a minute.');$('#busyBack').style.display='';location.href=await packRaw(new URL('./app-fit.html?v='+Date.now(),location.href).href,list.map(q=>{const o=itemOf(q);delete o.xy;delete o.zr;return o;}),'&fit=1&u='+P.unit);}
+  saveAll();busy(true,'Opening the fit check… The first time can take a minute.');$('#busyBack').style.display='';location.href=await packRaw(new URL('./app-fit.html?v='+Date.now(),location.href).href,list.map(q=>{const o=itemOf(q);delete o.xy;delete o.zr;return o;}),'&fit=1&u='+P.unit+fitCaseExtra());}
 addEventListener('pageshow',()=>busy(false));$('#busyBack').onclick=()=>{try{window.stop();}catch(e){}busy(false);};
 
 /* ---------- Send to computer: scan the code on the computer (same Wi-Fi) or send a link ---------- */
@@ -1286,9 +1286,25 @@ $('#xfRetry').onclick=()=>{connectAndSend(_xfSid,_xfList);};
 $('#xfCopy').onclick=async()=>{const l=await makeLink(_xfList);try{await navigator.clipboard.writeText(l);toast('Link copied. Paste it in the computer browser.');}catch(e){prompt('Copy this link:',l);}};
 $('#scanQrClose').onclick=closeQrScanner;
 
+/* ---------- a part edited from the 3D fit page: the fit page asked what to edit; after the edit the app goes back to the same case and layout ---------- */
+const FITRET='fa_fitret';
+function fitRet(){try{return JSON.parse(sessionStorage.getItem(FITRET)||'null');}catch(e){return null;}}
+function fitCaseExtra(){const r=fitRet();if(!r)return '';try{sessionStorage.removeItem(FITRET);}catch(e){}return r.cs?'&case='+encodeURIComponent(r.cs):'';}
+function fitRetPrep(r){/* the parts of that layout become the layout here; a part made on another device is added */
+  const its=r.items||[],ids=new Set(its.map(it=>it.i).filter(Boolean));
+  for(const it of its){if(!it.i||P.parts.some(q=>q.id===it.i))continue;const o=it.o||[],ring=[];for(let k=0;k+1<o.length;k+=2)ring.push([o[k]/10,o[k+1]/10]);if(ring.length<3)continue;
+    const xs=ring.map(v=>v[0]),ys=ring.map(v=>v[1]),a=Math.max(...xs)-Math.min(...xs),b=Math.max(...ys)-Math.min(...ys);
+    P.parts.push({id:it.i,name:it.n||'Part',qty:+it.q||1,side:it.s==='lid'?'lid':it.s==='auto'?'both':'base',L:r1(Math.max(a,b)),W:r1(Math.min(a,b)),D:+it.h||20,ring,base:baseFromRing(ring),lift:!!(it.nt&&it.nt.length),notches:[],_nt:it.nt,inCheck:true,use:true,at:Date.now()});}
+  P.parts.forEach(q=>{q.use=ids.has(q.id);});saveAll();}
+async function fitBack(){const r=fitRet();if(!r)return false;try{sessionStorage.removeItem(FITRET);}catch(e){}const list=(r.ids||[]).map(id=>P.parts.find(q=>q.id===id)).filter(Boolean);if(!list.length)return false;
+  saveAll();busy(true,'Back to your layout…');$('#busyBack').style.display='';
+  location.href=await packRaw(new URL('./app-fit.html?v='+Date.now(),location.href).href,list.map(itemOf),'&fit=1&u='+(r.u||P.unit)+(r.cs?'&case='+encodeURIComponent(r.cs):'')+(r.sv?'&sv='+encodeURIComponent(r.sv):''));return true;}
+{const enL=ENTER.sLayout;ENTER.sLayout=()=>{const r=fitRet();if(r&&r.m!=='layout'){fitBack().then(ok=>{if(!ok)enL();});return;}enL();};}
 /* ---------- start ---------- */
 (async function(){saveAll();await loadPhotos(P);
   const h=location.hash.replace('#','');if(h)history.replaceState(null,'',location.pathname+location.search);
+  {const r=fitRet();if(r&&(h.indexOf('edit=')===0||h.indexOf('lift=')===0||h==='layout'))fitRetPrep(r);}
+  if(h.indexOf('edit=')===0){const id=decodeURIComponent(h.slice(5));if(P.parts.some(q=>q.id===id)){HIST.push('sHome');HIST.push('sLayout');CURS=null;editPart(id);return;}}
   if(h.indexOf('lift=')===0){const id=decodeURIComponent(h.slice(5));if(P.parts.some(q=>q.id===id)){HIST.push('sHome');HIST.push('sLayout');CURS=null;LIFT_BACK=true;openLift(id,false);return;}}
   if(h==='library'){HIST.push('sHome');CURS=null;show('sProj',false);}
   else if(LAY().length&&(h==='layout'||h==='send')){HIST.push('sHome');if(h==='send'){HIST.push('sLayout');}CURS=null;show(h==='send'?'sSend':'sLayout',false);}
